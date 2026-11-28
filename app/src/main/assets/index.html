@@ -4,8 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101827">
-  <meta name="description" content="منقذ — مساعدة طريق وسحب 24/7، تسعير واضح قبل الانطلاق، وفنيون موثوقون أينما كنت.">
+  <meta name="description" content="منقذ لخدمات المساعدة على الطريق والسحب. حدّد موقعك على الخريطة وتواصل معنا عبر واتساب لتأكيد التوفر والتكلفة.">
   <title>منقذ — طريقك أأمن معنا</title>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="منقذ — طريقك أأمن معنا">
+  <meta property="og:description" content="منقذ لخدمات المساعدة على الطريق والسحب. حدّد موقعك وتواصل معنا عبر واتساب.">
+  <meta property="og:locale" content="ar_AR">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
   <script>
     try {
       const savedTheme = localStorage.getItem("monqeth-theme") || localStorage.getItem("sanad-theme");
@@ -57,6 +64,9 @@
       background-image: linear-gradient(rgba(255,255,255,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.055) 1px, transparent 1px);
       background-size: 30px 30px;
     }
+    .live-map { width: 100%; height: 390px; direction: ltr; background: #e8edf3; }
+    .leaflet-container { font-family: Tahoma, Arial, sans-serif; }
+    .leaflet-control-attribution { font-size: 10px !important; }
     html:not(.dark) header nav .text-white,
     html:not(.dark) #home {
       color: #101827;
@@ -147,6 +157,55 @@
     .mobile-nav[hidden] { display: none; }
     .mobile-nav a { display: block; padding: .8rem 1rem; border-radius: .75rem; }
     .mobile-nav a:hover { background: rgba(148,163,184,.12); }
+    .mobile-menu-settings { margin-top: .5rem; border-top: 1px solid var(--line); padding-top: .85rem; }
+    .mobile-settings-label { margin-bottom: .65rem; padding-inline: .25rem; color: var(--muted); font-size: .75rem; font-weight: 700; }
+    .mobile-settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+    .mobile-settings-button {
+      display: flex;
+      min-width: 0;
+      min-height: 3.25rem;
+      align-items: center;
+      justify-content: center;
+      gap: .55rem;
+      border: 1px solid var(--line);
+      border-radius: .85rem;
+      background: var(--card);
+      padding: .65rem .5rem;
+      font-size: .82rem;
+      font-weight: 700;
+      transition: background-color .2s ease, border-color .2s ease;
+    }
+    .mobile-settings-button:hover { border-color: var(--amber-strong); background: rgba(255,182,41,.12); }
+    .mobile-settings-account { width: 100%; justify-content: flex-start; margin-bottom: .6rem; padding-inline: .85rem; }
+    .header-actions {
+      gap: .625rem;
+      padding: .3125rem;
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 9999px;
+      background: rgba(16,24,39,.32);
+      backdrop-filter: blur(12px);
+    }
+    html:not(.dark) header nav .header-actions { border-color: rgba(16,24,39,.12); background: rgba(255,255,255,.76); }
+    .site-header.is-scrolled nav .header-actions { border-color: var(--line); background: var(--paper); }
+    @media (min-width: 1024px) {
+      .header-actions { gap: .75rem; padding: 0; border-color: transparent; background: transparent; backdrop-filter: none; }
+      .site-header.is-scrolled nav .header-actions { border-color: transparent; background: transparent; }
+    }
+    .account-modal { position: fixed; z-index: 70; inset: 0; display: grid; place-items: center; padding: 1rem; background: rgba(8,15,27,.72); }
+    .account-modal[hidden] { display: none; }
+    .account-panel { width: min(100%, 30rem); max-height: min(90vh, 48rem); overflow-y: auto; border: 1px solid var(--line); border-radius: 1.5rem; padding: 1.5rem; box-shadow: 0 24px 70px rgba(0,0,0,.25); }
+    .account-field { width: 100%; min-height: 3rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--paper); color: var(--ink); padding: .65rem .85rem; }
+    .account-field:focus { outline: 2px solid #f59e0b; outline-offset: 2px; }
+    [hidden] { display: none !important; }
+    .upgrade-panel { width: min(100%, 48rem); }
+    .subscription-choice[aria-pressed="true"] { border-color: var(--amber-strong); background: rgba(255,182,41,.16); }
+    html:not(.dark) header nav #upgrade-button { color: #101827; }
+    html:not(.dark) header nav #upgrade-button:hover,
+    .site-header.is-scrolled nav #upgrade-button:hover { background-color: #ffd166; }
+    html[dir="ltr"] .mobile-settings-button { text-align: left; }
+    @media (max-width: 359px) {
+      .brand-copy { display: none; }
+    }
     :focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; }
     .pricing-card { min-height: 100%; }
     section[id] { scroll-margin-top: 5.5rem; }
@@ -226,18 +285,17 @@
   </style>
 </head>
 <body class="antialiased">
-  <!-- Replace the sample Saudi phone number in the tel: and wa.me links before launch. -->
   <div class="progress-track" aria-hidden="true"><div id="reading-progress"></div></div>
   <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:right-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-amber-400 focus:px-4 focus:py-3 focus:font-bold focus:text-slate-950">تجاوز إلى المحتوى</a>
   <header class="site-header fixed inset-x-0 top-0 z-30">
-    <nav class="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 lg:px-8" aria-label="التنقل الرئيسي">
+    <nav class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3 py-5 sm:px-5 lg:px-8" aria-label="التنقل الرئيسي">
       <a href="#home" class="flex items-center gap-3 text-white" aria-label="منقذ، الصفحة الرئيسية">
         <span class="grid h-11 w-11 place-items-center rounded-2xl bg-amber-400 text-slate-950 shadow-lg shadow-amber-400/20">
           <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 15.5 6.7 9a2 2 0 0 1 1.94-1.5h6.72A2 2 0 0 1 17.3 9l1.7 6.5M4 15h16v3a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H7v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3Zm1-3h14M7.5 15.5h.01M16.5 15.5h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m9 12 2-2 1.5 1.5L15 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </span>
-        <span>
+        <span class="brand-copy">
           <span class="block text-xl font-black tracking-tight">منقذ</span>
-          <span class="block text-[10px] font-medium tracking-[.2em] text-slate-300">MONQETH ROADSIDE</span>
+          <span class="hidden text-[10px] font-medium tracking-[.2em] text-slate-300 sm:block">MONQETH ROADSIDE</span>
         </span>
       </a>
       <div class="hidden items-center gap-7 text-sm font-medium text-slate-200 lg:flex">
@@ -247,13 +305,20 @@
         <a class="transition hover:text-amber-300" href="#audience">لمن منقذ؟</a>
         <a class="transition hover:text-amber-300" href="#faq">الأسئلة الشائعة</a>
       </div>
-      <div class="flex items-center gap-3">
-        <button id="theme-toggle" type="button" class="grid h-10 w-10 place-items-center rounded-full border border-white/20 text-white transition hover:bg-white/10" aria-label="تفعيل الوضع الداكن" title="تغيير المظهر">
+      <div class="header-actions flex shrink-0 items-center gap-3 sm:gap-4">
+          <button id="upgrade-button" type="button" class="min-h-10 rounded-full bg-amber-400 px-3 text-xs font-black text-slate-950 transition hover:bg-amber-300 sm:px-4 sm:text-sm" aria-haspopup="dialog" aria-controls="upgrade-modal">Upgrade</button>
+          <button id="language-toggle" type="button" class="hidden rounded-full border border-white/20 px-2 py-2 text-xs font-bold text-white transition hover:bg-white/10 lg:inline-flex lg:px-3" aria-label="Switch language to English">EN</button>
+          <button id="account-button" type="button" class="hidden items-center gap-2 rounded-full border border-white/20 px-3 py-2 text-sm font-bold text-white transition hover:bg-white/10 lg:flex" aria-label="فتح تسجيل الدخول أو الملف الشخصي" aria-haspopup="dialog" aria-controls="account-modal">
+            <svg id="account-default-icon" class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <img id="account-avatar" class="hidden h-7 w-7 rounded-full object-cover" alt="">
+            <span id="account-button-label" class="hidden sm:inline">دخول / حساب جديد</span>
+        </button>
+        <button id="theme-toggle" type="button" class="hidden h-10 w-10 shrink-0 place-items-center rounded-full border border-white/20 text-white transition hover:bg-white/10 lg:grid" aria-label="تفعيل الوضع الداكن" title="تغيير المظهر">
           <svg id="sun-icon" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
           <svg id="moon-icon" class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.5 8.5 0 1 0 20.2 15.2Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
-        <a href="tel:+966500000000" class="hidden items-center gap-2 rounded-full bg-amber-400 px-5 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-amber-300 sm:inline-flex">
-          <span>اتصل الآن</span><span aria-hidden="true">↗</span>
+        <a href="#download" class="hidden items-center gap-2 rounded-full bg-amber-400 px-5 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-amber-300 sm:inline-flex">
+          <span>تواصل معنا</span><span aria-hidden="true">↗</span>
         </a>
         <button id="mobile-menu-toggle" type="button" class="grid h-10 w-10 place-items-center rounded-full border border-white/20 text-white lg:hidden" aria-label="فتح القائمة" aria-expanded="false" aria-controls="mobile-menu">
           <svg id="menu-open-icon" class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -263,9 +328,105 @@
     </nav>
     <div id="mobile-menu" class="mobile-nav mx-4 mt-1 rounded-2xl border p-3 shadow-xl backdrop-blur-xl lg:hidden" hidden>
       <a href="#services">خدماتنا</a><a href="#steps">كيف نعمل</a><a href="#pricing">الأسعار</a><a href="#audience">لمن منقذ؟</a><a href="#faq">الأسئلة الشائعة</a>
-      <a href="tel:+966500000000" class="font-bold text-amber-700 dark:text-amber-300">اتصل للطوارئ</a>
+      <div class="mobile-menu-settings">
+        <p class="mobile-settings-label">الإعدادات والحساب</p>
+        <button id="mobile-account-button" type="button" class="mobile-settings-button mobile-settings-account" aria-haspopup="dialog" aria-controls="account-modal">
+          <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <span id="mobile-account-label">دخول / حساب جديد</span>
+        </button>
+        <div class="mobile-settings-grid">
+          <button id="mobile-language-button" type="button" class="mobile-settings-button">
+            <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" stroke="currentColor" stroke-width="1.6"/></svg>
+            <span id="mobile-language-label">English</span>
+          </button>
+          <button id="mobile-theme-button" type="button" class="mobile-settings-button">
+            <svg id="mobile-theme-sun" class="hidden h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l-1.42-1.42m11.3-11.3-1.42-1.42" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <svg id="mobile-theme-moon" class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.5 8.5 0 1 0 20.2 15.2Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span id="mobile-theme-label">الوضع الداكن</span>
+          </button>
+        </div>
+      </div>
+      <a href="#download" class="font-bold text-amber-700 dark:text-amber-300">استفسر عن الإطلاق</a>
     </div>
   </header>
+
+  <div id="upgrade-modal" class="account-modal" role="dialog" aria-modal="true" aria-labelledby="upgrade-title" hidden>
+    <section class="account-panel upgrade-panel theme-surface theme-line" tabindex="-1">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span class="text-sm font-bold text-amber-600 dark:text-amber-400">Upgrade</span>
+          <h2 id="upgrade-title" class="mt-2 text-2xl font-black">اختر خطتك</h2>
+        </div>
+        <button id="upgrade-close" type="button" class="grid h-10 w-10 place-items-center rounded-full border theme-line" aria-label="إغلاق">×</button>
+      </div>
+      <p class="mt-4 leading-7 theme-muted">اختر الخطة والفترة المناسبة، ثم تواصل معنا عبر واتساب لتأكيد الاشتراك. لا تُدخل بيانات دفع في هذه الصفحة.</p>
+      <div class="mt-6 grid gap-5 md:grid-cols-2">
+        <article class="rounded-2xl border theme-line p-5">
+          <span class="text-xs font-bold text-amber-600 dark:text-amber-400">الخطة العادية</span>
+          <h3 class="mt-2 text-xl font-black">منقذ عادي</h3>
+          <p class="mt-2 text-sm theme-muted">الخدمات الأساسية لمساعدتك على الطريق.</p>
+          <div class="mt-5 grid grid-cols-2 gap-2">
+            <button type="button" class="subscription-choice rounded-xl border theme-line p-3 text-center text-sm" data-cycle="monthly" data-price="5" aria-pressed="true"><span class="block font-bold">شهري</span><span class="mt-1 block">$5 / شهريًا</span></button>
+            <button type="button" class="subscription-choice rounded-xl border theme-line p-3 text-center text-sm" data-cycle="yearly" data-price="60" aria-pressed="false"><span class="block font-bold">سنوي</span><span class="mt-1 block">$60 / سنويًا</span></button>
+          </div>
+          <button type="button" class="plan-purchase mt-4 flex min-h-12 w-full items-center justify-center rounded-xl border theme-line px-5 font-bold transition hover:bg-amber-400/10" data-plan="العادية" data-plan-en="Standard" data-cycle="monthly" data-price="5">استفسر عن الخطة العادية</button>
+        </article>
+        <article class="rounded-2xl border border-amber-400/50 bg-amber-50 p-5 dark:bg-amber-400/[.06]">
+          <span class="inline-flex rounded-full bg-amber-400 px-3 py-1 text-xs font-bold text-slate-950">الأكثر شمولًا</span>
+          <h3 class="mt-3 text-xl font-black">منقذ بريميوم</h3>
+          <p class="mt-2 text-sm theme-muted">مزايا وأولوية إضافية لمزيد من راحة البال.</p>
+          <div class="mt-5 grid grid-cols-2 gap-2">
+            <button type="button" class="subscription-choice rounded-xl border theme-line p-3 text-center text-sm" data-cycle="monthly" data-price="15" aria-pressed="true"><span class="block font-bold">شهري</span><span class="mt-1 block">$15 / شهريًا</span></button>
+            <button type="button" class="subscription-choice rounded-xl border theme-line p-3 text-center text-sm" data-cycle="yearly" data-price="180" aria-pressed="false"><span class="block font-bold">سنوي</span><span class="mt-1 block">$180 / سنويًا</span></button>
+          </div>
+          <button type="button" class="plan-purchase mt-4 flex min-h-12 w-full items-center justify-center rounded-xl bg-amber-400 px-5 font-bold text-slate-950 transition hover:bg-amber-300" data-plan="بريميوم" data-plan-en="Premium" data-cycle="monthly" data-price="15">استفسر عن بريميوم</button>
+        </article>
+      </div>
+      <p id="purchase-status" class="mt-5 text-sm theme-muted" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <div id="account-modal" class="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-modal-title" hidden>
+    <section class="account-panel theme-surface theme-line" tabindex="-1">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span class="text-sm font-bold text-amber-600 dark:text-amber-400">حساب منقذ</span>
+          <h2 id="account-modal-title" class="mt-2 text-2xl font-black">أهلًا بك</h2>
+        </div>
+        <button id="account-close" type="button" class="grid h-10 w-10 place-items-center rounded-full border theme-line" aria-label="إغلاق">×</button>
+      </div>
+      <div id="account-profile" class="mt-6" hidden>
+        <div class="flex items-center gap-4">
+          <img id="profile-avatar" class="h-16 w-16 rounded-full border theme-line object-cover" alt="الصورة الشخصية">
+          <div><p id="profile-name" class="font-bold"></p><p id="profile-email" class="mt-1 text-sm theme-muted"></p></div>
+        </div>
+        <button id="account-logout" type="button" class="mt-6 min-h-12 w-full rounded-xl border theme-line px-4 font-bold">تسجيل الخروج</button>
+      </div>
+      <form id="account-form" class="mt-6 space-y-4">
+        <label id="account-name-field" class="account-field-wrap block" hidden>
+          <span class="mb-2 block text-sm font-bold">الاسم</span>
+          <input id="account-name" class="account-field" name="name" autocomplete="name" maxlength="80" placeholder="اكتب اسمك">
+        </label>
+        <label class="block">
+          <span class="mb-2 block text-sm font-bold">البريد الإلكتروني</span>
+          <input id="account-email-input" class="account-field" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="name@example.com">
+        </label>
+        <label class="block">
+          <span id="account-password-label" class="mb-2 block text-sm font-bold">كلمة المرور</span>
+          <input id="account-password" class="account-field" name="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" required placeholder="٨ أحرف على الأقل">
+        </label>
+        <label id="account-photo-field" class="account-field-wrap block" hidden>
+          <span class="mb-2 block text-sm font-bold">الصورة الشخصية <span class="font-normal theme-muted">(اختياري)</span></span>
+          <input id="account-photo" class="account-field" name="photo" type="file" accept="image/*">
+        </label>
+        <img id="account-photo-preview" class="hidden h-16 w-16 rounded-full object-cover" alt="معاينة الصورة الشخصية">
+        <p id="account-status" class="text-sm leading-6 theme-muted" role="status" aria-live="polite"></p>
+        <button id="account-submit" type="submit" class="min-h-12 w-full rounded-xl bg-amber-400 px-4 font-bold text-slate-950 transition hover:bg-amber-300">تسجيل الدخول</button>
+      </form>
+      <button id="account-mode-toggle" type="button" class="mt-4 text-sm font-bold text-amber-700 underline dark:text-amber-300">إنشاء حساب جديد</button>
+      <p class="mt-5 border-t theme-line pt-4 text-xs leading-5 theme-muted">حساب الملف الشخصي محفوظ على هذا الجهاز فقط. استخدم كلمة مرور فريدة ولا تستخدم كلمة مرورك لخدمات أخرى.</p>
+    </section>
+  </div>
 
   <main id="main-content">
     <section id="home" class="relative isolate min-h-[720px] overflow-hidden bg-[#101827] text-white transition-colors duration-300 lg:min-h-[760px]">
@@ -273,31 +434,31 @@
       <div class="absolute -left-40 top-28 -z-10 h-96 w-96 rounded-full bg-amber-400/10 blur-[100px]"></div>
       <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 pt-36 lg:grid-cols-[1.05fr_.95fr] lg:px-8 lg:pb-24 lg:pt-40">
         <div class="max-w-2xl">
-          <div class="mb-7 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.06] px-4 py-2 text-sm text-slate-200">
-            <span class="relative flex h-2.5 w-2.5"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70"></span><span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400"></span></span>
-            <span>على الطريق معك، ٢٤ ساعة / ٧ أيام</span>
+          <div class="mb-7 inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-4 py-2 text-sm text-slate-200">
+            <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+            <span>منقذ · المساعدة على الطريق</span>
           </div>
           <h1 class="text-4xl font-black leading-[1.25] tracking-tight sm:text-5xl lg:text-[4.15rem]">
             تعطّلت سيارتك؟<br>
             <span class="text-amber-400">طريقك أأمن</span> معنا.
           </h1>
           <p class="mt-6 max-w-xl text-base leading-8 text-slate-300 sm:text-lg">
-            مساعدة طريق وسحب عند الطلب، بسعر تعرفه قبل الانطلاق وفنيين موثوقين يتابعونك خطوة بخطوة — حتى خارج المدينة.
+            اطلب المساعدة على الطريق أو استفسر عن خدمات السحب عبر واتساب. حدّد موقعك على الخريطة وشارك تفاصيل حالتك مباشرة.
           </p>
           <div class="mt-9 flex flex-col gap-3 sm:flex-row">
-            <a href="https://wa.me/201121121031?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D9%86%D9%82%D8%B0%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%B1%D8%A7%D8%A8%D8%B7%20%D8%A7%D9%84%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%B9%D9%86%D8%AF%20%D8%A5%D8%B7%D9%84%D8%A7%D9%82%D9%87." target="_blank" rel="noopener noreferrer" class="inline-flex min-h-14 items-center justify-center gap-3 rounded-xl bg-amber-400 px-7 font-bold text-slate-950 shadow-xl shadow-amber-400/10 transition hover:-translate-y-0.5 hover:bg-amber-300">
-              <span>اطلب رابط التطبيق</span>
+            <a href="https://wa.me/201121121031?text=%D9%85%D8%B1%D8%AD%D8%A8%D9%8B%D8%A7%20%D9%85%D9%86%D9%82%D8%B0%D8%8C%20%D8%A3%D8%AD%D8%AA%D8%A7%D8%AC%20%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%D8%A9%20%D8%B9%D9%84%D9%89%20%D8%A7%D9%84%D8%B7%D8%B1%D9%8A%D9%82." target="_blank" rel="noopener noreferrer" class="inline-flex min-h-14 items-center justify-center gap-3 rounded-xl bg-amber-400 px-7 font-bold text-slate-950 shadow-xl shadow-amber-400/10 transition hover:-translate-y-0.5 hover:bg-amber-300">
+              <span>اطلب المساعدة عبر واتساب</span>
               <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </a>
-            <a href="tel:+966500000000" class="inline-flex min-h-14 items-center justify-center gap-3 rounded-xl border border-white/20 px-7 font-bold text-white transition hover:border-amber-300 hover:bg-white/5">
-              <svg class="h-5 w-5 text-amber-400" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 16.4v3a2 2 0 0 1-2.18 2A19.8 19.8 0 0 1 10.2 18a19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 1.8 3.2 2 2 0 0 1 3.79 1h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.69 2.8a2 2 0 0 1-.45 2.11L7.76 8.9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.33 1.84.56 2.8.69A2 2 0 0 1 21 16.4Z" transform="translate(1 1)" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span>اتصل للطوارئ</span>
+            <a href="#service-map" class="inline-flex min-h-14 items-center justify-center gap-3 rounded-xl border border-white/20 px-7 font-bold text-white transition hover:border-amber-300 hover:bg-white/5">
+              <span class="text-amber-400" aria-hidden="true">⌖</span>
+              <span>حدّد موقعك</span>
             </a>
           </div>
           <div class="mt-10 flex flex-wrap items-center gap-x-7 gap-y-3 text-sm text-slate-300">
-            <span class="flex items-center gap-2"><span class="text-amber-400">✓</span> السعر قبل الخدمة</span>
-            <span class="flex items-center gap-2"><span class="text-amber-400">✓</span> فنيون تم التحقق منهم</span>
-            <span class="flex items-center gap-2"><span class="text-amber-400">✓</span> دعم على مدار الساعة</span>
+            <span class="flex items-center gap-2"><span class="text-amber-400">✓</span> حدّد موقعك بإذنك</span>
+            <span class="flex items-center gap-2"><span class="text-amber-400">✓</span> تواصل مباشر عبر واتساب</span>
+            <span class="flex items-center gap-2"><span class="text-amber-400">✓</span> أكّد التوفر والسعر قبل الاتفاق</span>
           </div>
         </div>
 
@@ -307,41 +468,24 @@
               <span class="grid h-10 w-10 place-items-center rounded-xl bg-emerald-400/15 text-emerald-300">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="1.7"/></svg>
               </span>
-              <div><p class="text-xs text-slate-400">معاينة توضيحية</p><p class="mt-1 text-sm font-bold">تتبّع المساعدة على الخريطة</p></div>
+              <div><p class="text-xs text-slate-400">خريطة تفاعلية</p><p class="mt-1 text-sm font-bold">اختر موقعك أو حدّده تلقائيًا</p></div>
             </div>
           </div>
-          <div class="map-grid relative h-[390px] overflow-hidden rounded-[2rem] border border-white/10 shadow-2xl shadow-black/30 sm:h-[440px]">
-            <div class="absolute inset-0 opacity-30">
-              <div class="absolute left-[12%] top-[15%] h-[1px] w-[90%] rotate-[21deg] bg-slate-400"></div>
-              <div class="absolute left-[7%] top-[47%] h-[2px] w-[100%] -rotate-[13deg] bg-slate-400"></div>
-              <div class="absolute left-[23%] top-[72%] h-[1px] w-[90%] rotate-[8deg] bg-slate-400"></div>
-              <div class="absolute left-[30%] top-[-10%] h-[120%] w-[1px] rotate-[24deg] bg-slate-400"></div>
-              <div class="absolute left-[70%] top-[-10%] h-[120%] w-[1px] -rotate-[17deg] bg-slate-400"></div>
-            </div>
-            <div class="absolute left-[10%] top-[16%] rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-slate-300">طريق الملك فهد</div>
-            <div class="absolute right-[12%] top-[64%] rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-slate-300">مخرج ٨</div>
-            <div class="route-line absolute left-[23%] top-[32%] h-36 w-56"></div>
-            <div class="absolute left-[19%] top-[28%] grid h-10 w-10 place-items-center rounded-full border-4 border-[#152338] bg-amber-400 text-slate-950 shadow-[0_0_30px_rgba(255,182,41,.55)]">
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="9" r="2" fill="currentColor"/></svg>
-            </div>
-            <div class="absolute right-[23%] top-[62%] grid h-12 w-12 place-items-center rounded-full border-4 border-[#152338] bg-emerald-400 text-slate-950 shadow-[0_0_30px_rgba(52,211,153,.35)]">
-              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 15.5 6.7 9a2 2 0 0 1 1.94-1.5h6.72A2 2 0 0 1 17.3 9l1.7 6.5M4 15h16v3a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H7v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3Zm1-3h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </div>
-            <div class="absolute bottom-5 left-5 right-5 rounded-2xl border border-white/10 bg-[#101827]/90 p-4 shadow-xl backdrop-blur-lg sm:bottom-7 sm:left-7 sm:right-7 sm:p-5">
-              <div class="flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                  <div class="grid h-11 w-11 place-items-center rounded-full bg-slate-700 text-sm font-bold text-white">م</div>
-                  <div><p class="font-bold">فني منقذ</p><p class="mt-1 text-xs text-slate-400">سحب وإنقاذ · مقدم خدمة موثّق</p></div>
-                </div>
-                <div class="text-left"><p class="text-xs text-slate-400">وقت الوصول</p><p class="mt-1 text-sm font-black text-amber-400">حسب موقعك</p></div>
+          <div class="overflow-hidden rounded-[2rem] border border-white/10 shadow-2xl shadow-black/30">
+            <div id="service-map" class="live-map" role="application" aria-label="خريطة تفاعلية لتحديد الموقع"></div>
+            <div class="flex flex-col gap-3 bg-[#101827]/95 p-4 text-white sm:flex-row sm:items-center sm:justify-between sm:p-5">
+              <div class="min-w-0">
+                <p id="location-status" class="text-sm font-bold" role="status" aria-live="polite">لم يتم تحديد موقع بعد.</p>
+                <p id="map-load-status" class="mt-1 text-xs text-slate-400">الخريطة من OpenStreetMap. يتطلب تحميلها اتصالًا بالإنترنت.</p>
               </div>
-              <div class="mt-4 h-1.5 overflow-hidden rounded-full bg-white/10"><div class="h-full w-[68%] rounded-full bg-amber-400"></div></div>
-              <div class="mt-3 flex items-center justify-between text-xs text-slate-400"><span>تفاصيل الطلب تظهر بعد التأكيد</span><span>تتبّع مباشر</span></div>
+              <div class="flex shrink-0 gap-2">
+                <button id="locate-me" type="button" class="min-h-11 rounded-xl bg-amber-400 px-4 text-sm font-bold text-slate-950 transition hover:bg-amber-300">حدّد موقعي</button>
+                <a id="open-in-maps" class="hidden min-h-11 items-center rounded-xl border border-white/20 px-4 text-sm font-bold transition hover:bg-white/10" target="_blank" rel="noopener noreferrer">افتح في الخرائط</a>
+                <a id="share-location" class="hidden min-h-11 items-center rounded-xl bg-emerald-500 px-4 text-sm font-bold text-white transition hover:bg-emerald-400" target="_blank" rel="noopener noreferrer">شارك موقعي عبر واتساب</a>
+              </div>
             </div>
           </div>
-          <div class="absolute -bottom-5 -left-3 rounded-2xl border border-white/10 bg-[#1a283a] px-4 py-3 shadow-xl sm:-left-7">
-            <div class="flex items-center gap-2 text-sm font-bold"><span class="text-amber-400">✓</span> <span>موثوقون. واضحون. معك.</span></div>
-          </div>
+          <p class="mt-3 px-2 text-xs leading-5 text-slate-400">لا تتم مشاركة إحداثياتك عبر واتساب إلا بعد الضغط على زر المشاركة ثم إرسال الرسالة. دقة الموقع تعتمد على جهازك وإشارة GPS.</p>
         </div>
       </div>
       <div class="absolute bottom-0 inset-x-0 h-px bg-gradient-to-l from-transparent via-white/15 to-transparent"></div>
@@ -349,35 +493,35 @@
 
     <section class="site-section theme-page px-5 py-8 transition-colors duration-300 lg:px-8">
       <div class="depth-card mx-auto grid max-w-7xl grid-cols-2 gap-6 rounded-2xl border theme-line theme-surface px-5 py-6 shadow-sm sm:grid-cols-4 sm:px-8">
-        <div class="text-center"><p class="text-2xl font-black tracking-tight sm:text-3xl">٢٤/٧</p><p class="mt-1 text-xs theme-muted sm:text-sm">جاهزون دائمًا</p></div>
-        <div class="text-center"><p class="text-2xl font-black tracking-tight sm:text-3xl">سعر واضح</p><p class="mt-1 text-xs theme-muted sm:text-sm">قبل قبول الطلب</p></div>
-        <div class="text-center"><p class="text-2xl font-black tracking-tight sm:text-3xl">تتبّع حي</p><p class="mt-1 text-xs theme-muted sm:text-sm">اعرف مكان المساعدة</p></div>
-        <div class="text-center"><p class="text-2xl font-black tracking-tight sm:text-3xl">داخل وخارج</p><p class="mt-1 text-xs theme-muted sm:text-sm">المدينة والطرق البرية</p></div>
+        <div class="text-center"><p class="text-2xl font-black tracking-tight sm:text-3xl">سحب ونقل</p><p class="mt-1 text-xs theme-muted sm:text-sm">تواصل لمعرفة التوفر</p></div>
+        <div class="text-center"><p class="text-2xl font-black tracking-tight sm:text-3xl">بطارية وإطارات</p><p class="mt-1 text-xs theme-muted sm:text-sm">اطلب المساعدة عبر واتساب</p></div>
+        <div class="text-center"><p class="text-2xl font-black tracking-tight sm:text-3xl">مساعدة برية</p><p class="mt-1 text-xs theme-muted sm:text-sm">تحقق من التغطية</p></div>
+        <div class="text-center"><p class="text-2xl font-black tracking-tight sm:text-3xl">تواصل مباشر</p><p class="mt-1 text-xs theme-muted sm:text-sm">عبر واتساب</p></div>
       </div>
     </section>
 
     <section id="steps" class="site-section steps-band theme-page px-5 py-20 transition-colors duration-300 lg:px-8 lg:py-28">
       <div class="mx-auto max-w-7xl">
         <div class="section-heading mx-auto max-w-2xl text-center">
-          <span class="text-sm font-bold text-amber-600 dark:text-amber-400">بخطوات بسيطة</span>
-          <h2 class="mt-3 text-3xl font-black tracking-tight sm:text-4xl">المساعدة تبدأ من هنا</h2>
-          <p class="mt-4 leading-7 theme-muted">من طلبك حتى وصول المساعدة — كل خطوة واضحة وتحت سيطرتك.</p>
+          <span class="text-sm font-bold text-amber-600 dark:text-amber-400">خطوات بسيطة</span>
+          <h2 class="mt-3 text-3xl font-black tracking-tight sm:text-4xl">اطلب المساعدة في ثلاث خطوات</h2>
+          <p class="mt-4 leading-7 theme-muted">حدّد موقعك، أرسل تفاصيل الحالة، ثم أكّد السعر والتوفر قبل بدء الخدمة.</p>
         </div>
         <div class="mt-12 grid gap-5 md:grid-cols-3">
           <article class="depth-card rounded-3xl border theme-line theme-surface p-7">
             <span class="step-number grid h-12 w-12 place-items-center rounded-2xl bg-amber-400 text-lg font-black text-slate-950">١</span>
             <h3 class="mt-6 text-xl font-black">أرسل موقعك واحتياجك</h3>
-            <p class="mt-3 leading-7 theme-muted">حدد موقعك ونوع المساعدة المطلوبة، مثل السحب أو تشغيل البطارية.</p>
+            <p class="mt-3 leading-7 theme-muted">حدّد موقعك على الخريطة، ثم شاركه مع فريق المساعدة عبر واتساب.</p>
           </article>
           <article class="depth-card rounded-3xl border theme-line theme-surface p-7">
             <span class="step-number grid h-12 w-12 place-items-center rounded-2xl bg-amber-400 text-lg font-black text-slate-950">٢</span>
             <h3 class="mt-6 text-xl font-black">راجع السعر والتفاصيل</h3>
-            <p class="mt-3 leading-7 theme-muted">اطّلع على التكلفة التقديرية وبيانات مقدم الخدمة قبل تأكيد الطلب.</p>
+            <p class="mt-3 leading-7 theme-muted">تعرّف على التوفر والتكلفة المتوقعة قبل الموافقة على الخدمة.</p>
           </article>
           <article class="depth-card rounded-3xl border theme-line theme-surface p-7">
             <span class="step-number grid h-12 w-12 place-items-center rounded-2xl bg-amber-400 text-lg font-black text-slate-950">٣</span>
-            <h3 class="mt-6 text-xl font-black">تابع المساعدة حتى وصولها</h3>
-            <p class="mt-3 leading-7 theme-muted">تابع موقع الفني ووقت الوصول المتوقع، وتواصل معه عند الحاجة.</p>
+            <h3 class="mt-6 text-xl font-black">نسّق وصول المساعدة</h3>
+            <p class="mt-3 leading-7 theme-muted">شارك موقعك مع فريق المساعدة مباشرة عبر واتساب لتنسيق الخدمة.</p>
           </article>
         </div>
       </div>
@@ -386,26 +530,26 @@
     <section id="how" class="site-section theme-page px-5 py-20 transition-colors duration-300 lg:px-8 lg:py-28">
       <div class="mx-auto max-w-7xl">
         <div class="section-heading mx-auto max-w-2xl text-center">
-          <span class="text-sm font-bold text-amber-600 dark:text-amber-400">المشكلة لها حل</span>
-          <h2 class="mt-3 text-3xl font-black tracking-tight sm:text-4xl">وداعًا للانتظار والتكلفة المجهولة</h2>
-          <p class="mt-4 leading-7 theme-muted">وقت تعطل السيارة صعب بما يكفي. خلّ المساعدة تكون أسهل جزء في يومك.</p>
+          <span class="text-sm font-bold text-amber-600 dark:text-amber-400">مساعدة واضحة وموثوقة</span>
+          <h2 class="mt-3 text-3xl font-black tracking-tight sm:text-4xl">كل التفاصيل قبل ما تبدأ</h2>
+          <p class="mt-4 leading-7 theme-muted">تواصل مباشر لتوضيح الخدمة والسعر والتغطية قبل تأكيد طلبك.</p>
         </div>
         <div class="mt-12 grid gap-5 md:grid-cols-2">
           <article class="depth-card rounded-3xl border theme-line theme-surface p-7 sm:p-9">
-            <div class="mb-6 flex items-center gap-3"><span class="grid h-11 w-11 place-items-center rounded-xl bg-rose-100 text-rose-600 dark:bg-rose-400/10 dark:text-rose-300">×</span><h3 class="text-xl font-black">الطريقة المعتادة</h3></div>
+            <div class="mb-6 flex items-center gap-3"><span class="grid h-11 w-11 place-items-center rounded-xl bg-rose-100 text-rose-600 dark:bg-rose-400/10 dark:text-rose-300">×</span><h3 class="text-xl font-black">تحديات الطريق</h3></div>
             <ul class="space-y-4 theme-muted">
-              <li class="flex gap-3"><span class="text-rose-500">—</span><span>اتصالات كثيرة، ولا تعرف من سيصل أو متى.</span></li>
-              <li class="flex gap-3"><span class="text-rose-500">—</span><span>تكلفة تتغير بعد وصول السطحة.</span></li>
-              <li class="flex gap-3"><span class="text-rose-500">—</span><span>لا يوجد تتبّع أو معلومات عن مقدم الخدمة.</span></li>
+              <li class="flex gap-3"><span class="text-rose-500">—</span><span>صعوبة معرفة خيارات المساعدة المناسبة.</span></li>
+              <li class="flex gap-3"><span class="text-rose-500">—</span><span>الحاجة إلى وضوح أكبر في تفاصيل الخدمة والتكلفة.</span></li>
+              <li class="flex gap-3"><span class="text-rose-500">—</span><span>صعوبة تنسيق المساعدة أثناء الرحلة.</span></li>
             </ul>
           </article>
           <article class="depth-card relative overflow-hidden rounded-3xl border border-amber-400/40 bg-amber-50 p-7 dark:bg-amber-400/[.06] sm:p-9">
             <div class="absolute -left-12 -top-14 h-40 w-40 rounded-full bg-amber-300/20 blur-3xl"></div>
             <div class="relative mb-6 flex items-center gap-3"><span class="grid h-11 w-11 place-items-center rounded-xl bg-amber-400 text-slate-950">✓</span><h3 class="text-xl font-black">مع منقذ</h3></div>
             <ul class="relative space-y-4">
-              <li class="flex gap-3"><span class="font-bold text-amber-600 dark:text-amber-400">✓</span><span>طلب واحد، ومساعدة متاحة ٢٤/٧.</span></li>
-              <li class="flex gap-3"><span class="font-bold text-amber-600 dark:text-amber-400">✓</span><span>سعر مقدّم وواضح قبل تأكيدك.</span></li>
-              <li class="flex gap-3"><span class="font-bold text-amber-600 dark:text-amber-400">✓</span><span>فني موثّق وموقعه ووقت وصوله أمامك.</span></li>
+              <li class="flex gap-3"><span class="font-bold text-amber-600 dark:text-amber-400">✓</span><span>شارك موقعك لتسهيل الوصول إليك.</span></li>
+              <li class="flex gap-3"><span class="font-bold text-amber-600 dark:text-amber-400">✓</span><span>اعرف التكلفة والتوفر قبل تأكيدك.</span></li>
+              <li class="flex gap-3"><span class="font-bold text-amber-600 dark:text-amber-400">✓</span><span>نسّق تفاصيل الخدمة مباشرة عبر واتساب.</span></li>
             </ul>
           </article>
         </div>
@@ -415,25 +559,25 @@
     <section id="services" class="site-section theme-surface border-y theme-line px-5 py-20 transition-colors duration-300 lg:px-8 lg:py-28">
       <div class="mx-auto max-w-7xl">
         <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div class="section-heading"><span class="text-sm font-bold text-amber-600 dark:text-amber-400">مساعدة مصممة لك</span><h2 class="mt-3 text-3xl font-black tracking-tight sm:text-4xl">أكثر من مجرد سطحة</h2></div>
-          <p class="max-w-md leading-7 theme-muted">من بطارية فارغة إلى إنقاذ في البر — الخبرة والمساعدة المناسبة على بُعد طلب.</p>
+          <div class="section-heading"><span class="text-sm font-bold text-amber-600 dark:text-amber-400">خدمات على الطريق</span><h2 class="mt-3 text-3xl font-black tracking-tight sm:text-4xl">أكثر من مجرد رافعة</h2></div>
+          <p class="max-w-md leading-7 theme-muted">تواصل معنا عبر واتساب لمعرفة الخدمات المتاحة والتكلفة في منطقتك قبل تأكيد الطلب.</p>
         </div>
         <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <article class="depth-card rounded-2xl border theme-line theme-page p-6">
             <span class="grid h-12 w-12 place-items-center rounded-2xl bg-amber-100 text-amber-700 dark:bg-amber-400/10 dark:text-amber-300"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2v20m7-16H9a4 4 0 0 0 0 8h6a4 4 0 0 1 0 8H5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
-            <h3 class="mt-5 text-lg font-black">سعر مقدّم</h3><p class="mt-2 text-sm leading-6 theme-muted">اعرف التكلفة قبل تأكيد الطلب. لا مفاجآت ولا تفاوض على الطريق.</p>
+            <h3 class="mt-5 text-lg font-black">وضوح الأسعار</h3><p class="mt-2 text-sm leading-6 theme-muted">نعمل على إظهار التكلفة المتوقعة قبل تأكيد الطلب عند توفر الخدمة.</p>
           </article>
           <article class="depth-card rounded-2xl border theme-line theme-page p-6">
             <span class="grid h-12 w-12 place-items-center rounded-2xl bg-sky-100 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="1.7"/></svg></span>
-            <h3 class="mt-5 text-lg font-black">تتبّع مباشر</h3><p class="mt-2 text-sm leading-6 theme-muted">تابع الفني على الخريطة واعرف وقت وصوله من لحظة قبول الطلب.</p>
+            <h3 class="mt-5 text-lg font-black">مشاركة موقعك</h3><p class="mt-2 text-sm leading-6 theme-muted">شارك موقعك مع فريق المساعدة عبر واتساب لتسهيل الوصول إليك.</p>
           </article>
           <article class="depth-card rounded-2xl border theme-line theme-page p-6">
             <span class="grid h-12 w-12 place-items-center rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 22 1.5-.7C18.6 19 21 15.1 21 9V5l-9-3-9 3v4c0 6.1 2.4 10 7.5 12.3L12 22Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m8.5 12 2.2 2.2 4.8-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            <h3 class="mt-5 text-lg font-black">فنيون موثّقون</h3><p class="mt-2 text-sm leading-6 theme-muted">نعرض معلومات مقدم الخدمة وتقييماته لتطلب وأنت مطمئن.</p>
+            <h3 class="mt-5 text-lg font-black">التنسيق مع فريق المساعدة</h3><p class="mt-2 text-sm leading-6 theme-muted">تواصل عبر واتساب لمعرفة التوفر والتكلفة وتنسيق المساعدة حسب موقعك.</p>
           </article>
           <article class="depth-card rounded-2xl border theme-line theme-page p-6">
             <span class="grid h-12 w-12 place-items-center rounded-2xl bg-orange-100 text-orange-700 dark:bg-orange-400/10 dark:text-orange-300"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 17.5 5 11h9l3 3h3l2 3.5V20h-2a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H3v-2.5ZM7 11l2-5h7l3 5M7 16h.01M17 16h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            <h3 class="mt-5 text-lg font-black">إنقاذ البر 4×4</h3><p class="mt-2 text-sm leading-6 theme-muted">فرق مجهزة للطرق الوعرة، مع معدات مناسبة للمساعدة خارج المدينة.</p>
+            <h3 class="mt-5 text-lg font-black">مساعدة الطرق الوعرة</h3><p class="mt-2 text-sm leading-6 theme-muted">تحقق عبر واتساب من التغطية وإمكانية توفير المساعدة في منطقتك.</p>
           </article>
         </div>
       </div>
@@ -442,71 +586,37 @@
     <section id="pricing" class="site-section theme-page px-5 py-20 transition-colors duration-300 lg:px-8 lg:py-28">
       <div class="mx-auto max-w-7xl">
         <div class="section-heading mx-auto max-w-2xl text-center">
-          <span class="text-sm font-bold text-amber-600 dark:text-amber-400">وضوح من البداية</span>
-          <h2 class="mt-3 text-3xl font-black tracking-tight sm:text-4xl">تعرف على السعر قبل ما تقرر</h2>
-          <p class="mt-4 leading-7 theme-muted">تختلف التكلفة حسب نوع الخدمة وموقعك والمسافة. نعرض السعر التقديري قبل تأكيد الطلب، ولا نضيف خدمة دون موافقتك.</p>
+          <span class="text-sm font-bold text-amber-600 dark:text-amber-400">أسعار واضحة قبل الاتفاق</span>
+          <h2 class="mt-3 text-3xl font-black tracking-tight sm:text-4xl">استفسر عن الخدمة والتكلفة</h2>
+          <p class="mt-4 leading-7 theme-muted">تختلف التكلفة حسب نوع الخدمة والموقع والمسافة. تواصل معنا عبر واتساب لمعرفة التوفر والسعر قبل تأكيد الخدمة.</p>
         </div>
         <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <article class="pricing-card depth-card rounded-2xl border theme-line theme-surface p-6">
             <span class="text-sm font-bold text-amber-600 dark:text-amber-400">مساعدة سريعة</span><h3 class="mt-3 text-xl font-black">بطارية وإطارات</h3>
             <p class="mt-3 text-sm leading-6 theme-muted">تشغيل بطارية، تبديل إطار أو مساعدة بسيطة على الطريق.</p>
-            <p class="mt-5 border-t theme-line pt-4 text-sm font-bold">السعر يظهر قبل التأكيد</p>
-            <a class="mt-5 inline-flex font-bold text-amber-700 hover:underline dark:text-amber-300" href="https://wa.me/201121121031?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D9%86%D9%82%D8%B0%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%B3%D8%B9%D8%B1%20%D8%AE%D8%AF%D9%85%D8%A9%20%D8%A7%D9%84%D8%A8%D8%B7%D8%A7%D8%B1%D9%8A%D8%A9%20%D8%A3%D9%88%20%D8%A7%D9%84%D8%A5%D8%B7%D8%A7%D8%B1%D8%A7%D8%AA." target="_blank" rel="noopener noreferrer">اسأل عن السعر <span class="mr-2" aria-hidden="true">←</span></a>
+            <p class="mt-5 border-t theme-line pt-4 text-sm font-bold">اسأل عن السعر والتوفر</p>
+            <a class="mt-5 inline-flex font-bold text-amber-700 hover:underline dark:text-amber-300" href="https://wa.me/201121121031?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D9%86%D9%82%D8%B0%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%B3%D8%B9%D8%B1%20%D8%AE%D8%AF%D9%85%D8%A9%20%D8%A7%D9%84%D8%A8%D8%B7%D8%A7%D8%B1%D9%8A%D8%A9%20%D8%A3%D9%88%20%D8%A7%D9%84%D8%A5%D8%B7%D8%A7%D8%B1%D8%A7%D8%AA." target="_blank" rel="noopener noreferrer">استفسر عن الإطلاق <span class="mr-2" aria-hidden="true">←</span></a>
           </article>
           <article class="pricing-card depth-card rounded-2xl border theme-line theme-surface p-6">
             <span class="text-sm font-bold text-amber-600 dark:text-amber-400">نقل آمن</span><h3 class="mt-3 text-xl font-black">سحب ونقل</h3>
             <p class="mt-3 text-sm leading-6 theme-muted">نقل المركبة إلى الوجهة التي تختارها، وفق نوع المركبة والمسافة.</p>
-            <p class="mt-5 border-t theme-line pt-4 text-sm font-bold">السعر يظهر قبل التأكيد</p>
-            <a class="mt-5 inline-flex font-bold text-amber-700 hover:underline dark:text-amber-300" href="https://wa.me/201121121031?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D9%86%D9%82%D8%B0%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%B3%D8%B9%D8%B1%20%D8%AE%D8%AF%D9%85%D8%A9%20%D8%B3%D8%AD%D8%A8%20%D9%88%D9%86%D9%82%D9%84%20%D8%A7%D9%84%D8%B3%D9%8A%D8%A7%D8%B1%D8%A9." target="_blank" rel="noopener noreferrer">اسأل عن السعر <span class="mr-2" aria-hidden="true">←</span></a>
+            <p class="mt-5 border-t theme-line pt-4 text-sm font-bold">اسأل عن السعر والتوفر</p>
+            <a class="mt-5 inline-flex font-bold text-amber-700 hover:underline dark:text-amber-300" href="https://wa.me/201121121031?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D9%86%D9%82%D8%B0%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%B3%D8%B9%D8%B1%20%D8%AE%D8%AF%D9%85%D8%A9%20%D8%B3%D8%AD%D8%A8%20%D9%88%D9%86%D9%82%D9%84%20%D8%A7%D9%84%D8%B3%D9%8A%D8%A7%D8%B1%D8%A9." target="_blank" rel="noopener noreferrer">استفسر عن الإطلاق <span class="mr-2" aria-hidden="true">←</span></a>
           </article>
           <article class="pricing-card depth-card rounded-2xl border theme-line theme-surface p-6">
             <span class="text-sm font-bold text-amber-600 dark:text-amber-400">على الطريق</span><h3 class="mt-3 text-xl font-black">وقود ومساعدة ميدانية</h3>
             <p class="mt-3 text-sm leading-6 theme-muted">خدمات مساعدة إضافية بحسب احتياجك وموقعك وتوفر الفرق.</p>
-            <p class="mt-5 border-t theme-line pt-4 text-sm font-bold">السعر يظهر قبل التأكيد</p>
-            <a class="mt-5 inline-flex font-bold text-amber-700 hover:underline dark:text-amber-300" href="https://wa.me/201121121031?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D9%86%D9%82%D8%B0%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%B3%D8%B9%D8%B1%20%D8%AE%D8%AF%D9%85%D8%A9%20%D8%A7%D9%84%D9%88%D9%82%D9%88%D8%AF%20%D8%A3%D9%88%20%D8%A7%D9%84%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%D8%A9%20%D8%A7%D9%84%D9%85%D9%8A%D8%AF%D8%A7%D9%86%D9%8A%D8%A9." target="_blank" rel="noopener noreferrer">اسأل عن السعر <span class="mr-2" aria-hidden="true">←</span></a>
+            <p class="mt-5 border-t theme-line pt-4 text-sm font-bold">اسأل عن السعر والتوفر</p>
+            <a class="mt-5 inline-flex font-bold text-amber-700 hover:underline dark:text-amber-300" href="https://wa.me/201121121031?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D9%86%D9%82%D8%B0%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%B3%D8%B9%D8%B1%20%D8%AE%D8%AF%D9%85%D8%A9%20%D8%A7%D9%84%D9%88%D9%82%D9%88%D8%AF%20%D8%A3%D9%88%20%D8%A7%D9%84%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%D8%A9%20%D8%A7%D9%84%D9%85%D9%8A%D8%AF%D8%A7%D9%86%D9%8A%D8%A9." target="_blank" rel="noopener noreferrer">استفسر عن الإطلاق <span class="mr-2" aria-hidden="true">←</span></a>
           </article>
           <article class="pricing-card depth-card rounded-2xl border theme-line theme-surface p-6">
             <span class="text-sm font-bold text-amber-600 dark:text-amber-400">خارج المدينة</span><h3 class="mt-3 text-xl font-black">إنقاذ 4×4</h3>
             <p class="mt-3 text-sm leading-6 theme-muted">تجهيز للطرق الوعرة والبر، حسب الموقع وطبيعة الحالة.</p>
-            <p class="mt-5 border-t theme-line pt-4 text-sm font-bold">السعر يظهر قبل التأكيد</p>
-            <a class="mt-5 inline-flex font-bold text-amber-700 hover:underline dark:text-amber-300" href="https://wa.me/201121121031?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D9%86%D9%82%D8%B0%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%B3%D8%B9%D8%B1%20%D8%AE%D8%AF%D9%85%D8%A9%20%D8%A7%D9%84%D8%A5%D9%86%D9%82%D8%A7%D8%B0%20%D8%A8%D8%A7%D9%84%D8%A8%D8%B1." target="_blank" rel="noopener noreferrer">اسأل عن السعر <span class="mr-2" aria-hidden="true">←</span></a>
+            <p class="mt-5 border-t theme-line pt-4 text-sm font-bold">اسأل عن السعر والتوفر</p>
+            <a class="mt-5 inline-flex font-bold text-amber-700 hover:underline dark:text-amber-300" href="https://wa.me/201121121031?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D9%86%D9%82%D8%B0%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%B3%D8%B9%D8%B1%20%D8%AE%D8%AF%D9%85%D8%A9%20%D8%A7%D9%84%D8%A5%D9%86%D9%82%D8%A7%D8%B0%20%D8%A8%D8%A7%D9%84%D8%A8%D8%B1." target="_blank" rel="noopener noreferrer">استفسر عن الإطلاق <span class="mr-2" aria-hidden="true">←</span></a>
           </article>
         </div>
-        <p class="mt-5 text-center text-xs theme-muted">لا توجد أسعار ثابتة معلنة حتى الآن؛ تختلف الأسعار حسب الخدمة والموقع، ويجب تأكيدها قبل تنفيذ الطلب.</p>
-      </div>
-    </section>
-
-    <section id="plans" class="site-section theme-page px-5 py-20 transition-colors duration-300 lg:px-8 lg:py-28">
-      <div class="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
-        <div>
-          <span class="text-sm font-bold text-amber-600 dark:text-amber-400">راحة بال، طوال السنة</span>
-          <h2 class="mt-3 text-3xl font-black tracking-tight sm:text-4xl">مشاوير أكثر.<br>قلق أقل.</h2>
-          <p class="mt-5 max-w-lg leading-8 theme-muted">لأن بعض الرحلات لا تنتظر. استكشف عضوية منقذ بلس لتكون المساعدة أقرب لك متى احتجتها.</p>
-          <ul class="mt-7 space-y-3 text-sm">
-            <li class="flex items-center gap-3"><span class="grid h-6 w-6 place-items-center rounded-full bg-amber-400/15 text-xs font-bold text-amber-700 dark:text-amber-300">✓</span> أولوية في توجيه أقرب فني</li>
-            <li class="flex items-center gap-3"><span class="grid h-6 w-6 place-items-center rounded-full bg-amber-400/15 text-xs font-bold text-amber-700 dark:text-amber-300">✓</span> خدمات مساعدة مخصصة للأعضاء</li>
-            <li class="flex items-center gap-3"><span class="grid h-6 w-6 place-items-center rounded-full bg-amber-400/15 text-xs font-bold text-amber-700 dark:text-amber-300">✓</span> خيارات للأفراد والعائلات والأساطيل</li>
-          </ul>
-          <a href="https://wa.me/201121121031?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D9%86%D9%82%D8%B0%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%B9%D8%B6%D9%88%D9%8A%D8%A9%20%D9%85%D9%86%D9%82%D8%B0%20%D8%A8%D9%84%D8%B3." target="_blank" rel="noopener noreferrer" class="mt-8 inline-flex items-center gap-2 font-bold text-amber-700 transition hover:gap-3 dark:text-amber-400">استفسر عن منقذ بلس <span aria-hidden="true">←</span></a>
-        </div>
-        <div class="relative mx-auto w-full max-w-lg">
-          <div class="absolute -inset-4 rounded-[2rem] bg-amber-400/10 blur-2xl"></div>
-          <div class="plan-card depth-card relative overflow-hidden rounded-3xl bg-[#101827] p-7 text-white shadow-2xl sm:p-9">
-            <div class="absolute -left-16 -top-20 h-52 w-52 rounded-full border border-white/10"></div><div class="absolute -left-8 -top-12 h-36 w-36 rounded-full border border-white/10"></div>
-            <div class="relative flex items-start justify-between gap-4">
-              <div><span class="rounded-full bg-amber-400/15 px-3 py-1.5 text-xs font-bold text-amber-300">معاينة مبدئية</span><h3 class="mt-5 text-2xl font-black">منقذ بلس</h3><p class="mt-2 text-sm text-slate-400">عضوية مصممة لرحلاتك</p></div>
-              <span class="grid h-14 w-14 place-items-center rounded-2xl bg-amber-400 text-slate-950"><svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 2 2.4 6.4L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.6L12 2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m19 16 .9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16Z" fill="currentColor"/></svg></span>
-            </div>
-            <div class="relative my-7 h-px bg-white/10"></div>
-            <div class="relative space-y-4 text-sm text-slate-200">
-              <p class="flex items-center gap-3"><span class="text-amber-400">✓</span> أولوية في تلقي المساعدة</p>
-              <p class="flex items-center gap-3"><span class="text-amber-400">✓</span> خيارات تغطية تناسب احتياجك</p>
-              <p class="flex items-center gap-3"><span class="text-amber-400">✓</span> دعم للأفراد والأساطيل</p>
-            </div>
-            <a href="https://wa.me/201121121031?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D9%86%D9%82%D8%B0%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A7%D9%84%D8%AA%D8%B3%D8%AC%D9%8A%D9%84%20%D9%84%D9%85%D8%B9%D8%B1%D9%81%D8%A9%20%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84%20%D8%B9%D8%B6%D9%88%D9%8A%D8%A9%20%D9%85%D9%86%D9%82%D8%B0%20%D8%A8%D9%84%D8%B3." target="_blank" rel="noopener noreferrer" class="relative mt-8 flex min-h-12 items-center justify-center rounded-xl bg-amber-400 px-5 font-bold text-slate-950 transition hover:bg-amber-300">استفسر عن العضوية عبر واتساب</a>
-            <p class="relative mt-3 text-center text-xs text-slate-500">تفاصيل التغطية والأسعار تُعلن عند توفرها</p>
-          </div>
-        </div>
+        <p class="mt-5 text-center text-xs theme-muted">تأكد من التوفر والسعر النهائي عبر واتساب قبل بدء الخدمة.</p>
       </div>
     </section>
 
@@ -514,12 +624,11 @@
       <div class="depth-card relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-amber-400 px-6 py-12 text-center text-slate-950 sm:px-12 sm:py-16">
         <div class="absolute -left-16 -top-24 h-64 w-64 rounded-full border border-slate-950/10"></div><div class="absolute -left-5 -top-14 h-44 w-44 rounded-full border border-slate-950/10"></div>
         <div class="relative mx-auto max-w-2xl">
-          <span class="text-sm font-bold text-slate-800">لا تترك التعطّل يعطّل يومك</span>
-          <h2 class="mt-3 text-3xl font-black tracking-tight sm:text-4xl">خلك مطمئن. منقذ معك.</h2>
-          <p class="mt-4 leading-7 text-slate-800">روابط التحميل ستُضاف عند الإطلاق. تواصل معنا عبر واتساب للاستفسار وطلب رابط التحميل عند توفره.</p>
+          <span class="text-sm font-bold text-slate-800">منقذ معك على الطريق</span>
+          <h2 class="mt-3 text-3xl font-black tracking-tight sm:text-4xl">محتاج مساعدة؟ تواصل معنا الآن</h2>
+          <p class="mt-4 leading-7 text-slate-800">أرسل موقعك وتفاصيل الحالة عبر واتساب، وسيتم تأكيد التوفر والتكلفة قبل الاتفاق.</p>
           <div class="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-            <a href="tel:+966500000000" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-slate-950 px-6 font-bold text-white transition hover:bg-slate-800"><span>اتصل الآن</span><span aria-hidden="true">↗</span></a>
-            <a href="https://wa.me/201121121031?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D9%86%D9%82%D8%B0%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D9%85%D8%B9%D8%B1%D9%81%D8%A9%20%D9%85%D9%88%D8%B9%D8%AF%20%D8%A5%D8%B7%D9%84%D8%A7%D9%82%20%D8%A7%D9%84%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D9%88%D8%B7%D9%84%D8%A8%20%D8%B1%D8%A7%D8%A8%D8%B7%20%D8%A7%D9%84%D8%AA%D8%AD%D9%85%D9%8A%D9%84." target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-950/20 px-6 font-bold transition hover:bg-slate-950/5">تواصل عبر واتساب</a>
+            <a href="https://wa.me/201121121031?text=%D9%85%D8%B1%D8%AD%D8%A8%D9%8B%D8%A7%20%D9%85%D9%86%D9%82%D8%B0%D8%8C%20%D8%A3%D8%AD%D8%AA%D8%A7%D8%AC%20%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%D8%A9%20%D8%B9%D9%84%D9%89%20%D8%A7%D9%84%D8%B7%D8%B1%D9%8A%D9%82." target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-slate-950 px-6 font-bold text-white transition hover:bg-slate-800">اطلب المساعدة عبر واتساب</a>
           </div>
         </div>
       </div>
@@ -528,26 +637,26 @@
     <section id="audience" class="site-section theme-surface border-y theme-line px-5 py-20 transition-colors duration-300 lg:px-8 lg:py-28">
       <div class="mx-auto max-w-7xl">
         <div class="section-heading mx-auto max-w-2xl text-center">
-          <span class="text-sm font-bold text-amber-600 dark:text-amber-400">مصمم لرحلتك</span>
-          <h2 class="mt-3 text-3xl font-black tracking-tight sm:text-4xl">منقذ معك، أيًّا كان مشوارك</h2>
-          <p class="mt-4 leading-7 theme-muted">خدمة تراعي اختلاف احتياجات السائقين، من مشوارك اليومي إلى أسطول شركتك.</p>
+          <span class="text-sm font-bold text-amber-600 dark:text-amber-400">مساعدة تناسب رحلتك</span>
+          <h2 class="mt-3 text-3xl font-black tracking-tight sm:text-4xl">منقذ للأفراد والعائلات والأساطيل</h2>
+          <p class="mt-4 leading-7 theme-muted">تواصل معنا لمعرفة خيارات الخدمة والتغطية المتاحة حسب موقعك.</p>
         </div>
         <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <article class="depth-card rounded-2xl border theme-line theme-page p-6">
             <span class="grid h-11 w-11 place-items-center rounded-xl bg-amber-400/15 text-amber-700 dark:text-amber-300"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 15.5 6.7 9a2 2 0 0 1 1.94-1.5h6.72A2 2 0 0 1 17.3 9l1.7 6.5M4 15h16v3a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H7v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3Zm1-3h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3 class="mt-4 text-lg font-black">للمشاوير اليومية</h3>
-            <p class="mt-2 text-sm leading-6 theme-muted">حل سريع وواضح إذا تعطلت سيارتك في طريق العمل أو داخل المدينة.</p>
+            <p class="mt-2 text-sm leading-6 theme-muted">خيارات مساعدة للمشاوير اليومية وداخل المدينة.</p>
           </article>
           <article class="depth-card rounded-2xl border theme-line theme-page p-6">
             <span class="grid h-11 w-11 place-items-center rounded-xl bg-sky-400/15 text-sky-700 dark:text-sky-300"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="m15.8 8.2-2.5 5.1-5.1 2.5 2.5-5.1 5.1-2.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span><h3 class="mt-4 text-lg font-black">للمسافرين</h3>
-            <p class="mt-2 text-sm leading-6 theme-muted">تتبّع المساعدة واطلب دعمًا مناسبًا لموقعك على الطريق أو خارجه.</p>
+            <p class="mt-2 text-sm leading-6 theme-muted">مساعدة للمسافرين بحسب موقعك وتوفر الخدمة.</p>
           </article>
           <article class="depth-card rounded-2xl border theme-line theme-page p-6">
             <span class="grid h-11 w-11 place-items-center rounded-xl bg-emerald-400/15 text-emerald-700 dark:text-emerald-300"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="8" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 20v-1.5A5.5 5.5 0 0 1 9 13h.5a5.5 5.5 0 0 1 5.5 5.5V20M16 5.5a3 3 0 0 1 0 5.8m2 2.1a5.5 5.5 0 0 1 3 5.1V20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><h3 class="mt-4 text-lg font-black">للسائقات والعائلة</h3>
-            <p class="mt-2 text-sm leading-6 theme-muted">معلومات واضحة عن مقدم الخدمة وموقعه، ومساعدة متاحة لراحة بالك في كل مشوار.</p>
+            <p class="mt-2 text-sm leading-6 theme-muted">تواصل واضح ومباشر لراحة أكبر لك ولعائلتك.</p>
           </article>
           <article class="depth-card rounded-2xl border theme-line theme-page p-6">
             <span class="grid h-11 w-11 place-items-center rounded-xl bg-orange-400/15 text-orange-700 dark:text-orange-300"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h1m4 0h1m-6 4h1m4 0h1m-5 7v-4h3v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3 class="mt-4 text-lg font-black">للشركات والأساطيل</h3>
-            <p class="mt-2 text-sm leading-6 theme-muted">حلول مساعدة للمركبات التشغيلية، مع إمكانية التواصل لمناقشة احتياج الأسطول.</p>
+            <p class="mt-2 text-sm leading-6 theme-muted">اسألنا عن حلول المساعدة المناسبة لمركبات شركتك.</p>
             <a class="mt-4 inline-flex text-sm font-bold text-amber-700 hover:underline dark:text-amber-300" href="https://wa.me/201121121031?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D9%86%D9%82%D8%B0%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%AE%D8%AF%D9%85%D8%A7%D8%AA%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B7%D9%88%D9%84%D8%A7%D8%AA." target="_blank" rel="noopener noreferrer">استفسر عن الأساطيل <span class="mr-1" aria-hidden="true">←</span></a>
           </article>
         </div>
@@ -557,34 +666,35 @@
     <section id="faq" class="site-section theme-page px-5 py-20 transition-colors duration-300 lg:px-8 lg:py-28">
       <div class="mx-auto max-w-3xl">
         <div class="section-heading text-center"><span class="text-sm font-bold text-amber-600 dark:text-amber-400">إجابات واضحة</span><h2 class="mt-3 text-3xl font-black tracking-tight sm:text-4xl">أسئلة قد تخطر ببالك</h2></div>
-        <div class="mt-10 divide-y theme-line border-y">
+        <p class="mt-5 rounded-2xl border border-amber-400/40 bg-amber-50 p-4 text-sm leading-6 text-slate-800 dark:bg-amber-400/10 dark:text-slate-200">يمكنك تحديد موقعك ومشاركته معنا عبر واتساب. متابعة الفني لحظيًا داخل الموقع غير متاحة؛ تأكد من التوفر والتكلفة مباشرة قبل الاتفاق.</p>
+        <div class="mt-6 divide-y theme-line border-y">
           <details class="depth-card group rounded-xl px-4 py-5">
             <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-bold"><span>كيف أعرف تكلفة الخدمة؟</span><span class="faq-plus text-2xl font-normal text-amber-600 dark:text-amber-400" aria-hidden="true">+</span></summary>
-            <p class="mt-4 max-w-2xl leading-7 theme-muted">تظهر لك التكلفة التقديرية قبل تأكيد الطلب، حتى تختار وأنت على معرفة بالسعر.</p>
+            <p class="mt-4 max-w-2xl leading-7 theme-muted">أرسل نوع الخدمة وموقعك عبر واتساب لنؤكد لك السعر والتوفر قبل الاتفاق.</p>
           </details>
           <details class="depth-card group rounded-xl px-4 py-5">
             <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-bold"><span>هل الخدمة متاحة خارج المدينة؟</span><span class="faq-plus text-2xl font-normal text-amber-600 dark:text-amber-400" aria-hidden="true">+</span></summary>
-            <p class="mt-4 max-w-2xl leading-7 theme-muted">نعم، تتضمن خدماتنا خيارات للإنقاذ في الطرق البرية والوعرة بحسب التغطية وتوفر الفرق في موقعك.</p>
+            <p class="mt-4 max-w-2xl leading-7 theme-muted">تعتمد التغطية على المنطقة؛ شارك موقعك عبر واتساب للتحقق من إمكانية تقديم الخدمة.</p>
           </details>
           <details class="depth-card group rounded-xl px-4 py-5">
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-bold"><span>كيف أتابع الفني بعد قبول الطلب؟</span><span class="faq-plus text-2xl font-normal text-amber-600 dark:text-amber-400" aria-hidden="true">+</span></summary>
-            <p class="mt-4 max-w-2xl leading-7 theme-muted">يتيح التطبيق متابعة موقع الفني ووقت الوصول المتوقع ومعلومات مقدم الخدمة.</p>
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-bold"><span>هل يوجد تتبع مباشر للفني على الخريطة؟</span><span class="faq-plus text-2xl font-normal text-amber-600 dark:text-amber-400" aria-hidden="true">+</span></summary>
+            <p class="mt-4 max-w-2xl leading-7 theme-muted">شارك موقعك عبر واتساب لتنسيق الخدمة. التتبع المباشر لمقدم الخدمة داخل الموقع غير متاح.</p>
           </details>
           <details class="depth-card group rounded-xl px-4 py-5">
             <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-bold"><span>ماذا أفعل إذا احتجت مساعدة الآن؟</span><span class="faq-plus text-2xl font-normal text-amber-600 dark:text-amber-400" aria-hidden="true">+</span></summary>
-            <p class="mt-4 max-w-2xl leading-7 theme-muted">اتصل بنا مباشرة أو تواصل عبر واتساب باستخدام أزرار المساعدة في الصفحة.</p>
+            <p class="mt-4 max-w-2xl leading-7 theme-muted">استخدم زر تحديد الموقع ثم شاركه عبر واتساب. في الحالات التي تهدد الحياة، اتصل بخدمات الطوارئ المحلية.</p>
           </details>
           <details class="depth-card group rounded-xl px-4 py-5">
             <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-bold"><span>هل التطبيق متاح للتحميل الآن؟</span><span class="faq-plus text-2xl font-normal text-amber-600 dark:text-amber-400" aria-hidden="true">+</span></summary>
-            <p class="mt-4 max-w-2xl leading-7 theme-muted">روابط التحميل ستُضاف عند الإطلاق. تواصل معنا عبر واتساب للاستفسار وطلب رابط التحميل عند توفره.</p>
+            <p class="mt-4 max-w-2xl leading-7 theme-muted">استخدم الموقع للتواصل معنا عبر واتساب. رابط تنزيل تطبيق Android سيُنشر هنا عند توفره.</p>
           </details>
           <details class="depth-card group rounded-xl px-4 py-5">
             <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-bold"><span>هل يمكن طلب خدمة لأسطول شركة؟</span><span class="faq-plus text-2xl font-normal text-amber-600 dark:text-amber-400" aria-hidden="true">+</span></summary>
-            <p class="mt-4 max-w-2xl leading-7 theme-muted">نعم، تواصل معنا عبر واتساب لمناقشة احتياجات أسطولك وتفاصيل الخدمة المناسبة.</p>
+            <p class="mt-4 max-w-2xl leading-7 theme-muted">تواصل معنا عبر واتساب لمناقشة احتياجات أسطولك وخيارات الخدمة المتاحة.</p>
           </details>
           <details class="depth-card group rounded-xl px-4 py-5">
             <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-bold"><span>هل أستطيع معرفة السعر قبل تنفيذ الخدمة؟</span><span class="faq-plus text-2xl font-normal text-amber-600 dark:text-amber-400" aria-hidden="true">+</span></summary>
-            <p class="mt-4 max-w-2xl leading-7 theme-muted">نعم، يجب أن يظهر السعر التقديري بناءً على الخدمة والموقع قبل تأكيد الطلب، وتوافقك مطلوب قبل بدء الخدمة.</p>
+            <p class="mt-4 max-w-2xl leading-7 theme-muted">نعم، أرسل موقعك ونوع الخدمة عبر واتساب، وسنؤكد التكلفة قبل بدء العمل.</p>
           </details>
         </div>
       </div>
@@ -600,7 +710,7 @@
           </span><span><span class="block text-lg font-black">منقذ</span><span class="text-xs text-slate-400">طريقك أأمن معنا</span></span>
         </a>
         <div class="flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-300">
-          <a class="transition hover:text-amber-300" href="#services">خدماتنا</a><a class="transition hover:text-amber-300" href="#steps">كيف نعمل</a><a class="transition hover:text-amber-300" href="#pricing">الأسعار</a><a class="transition hover:text-amber-300" href="#plans">منقذ بلس</a><a class="transition hover:text-amber-300" href="#faq">الأسئلة الشائعة</a><a class="transition hover:text-amber-300" href="tel:+966500000000">اتصل بنا</a>
+          <a class="transition hover:text-amber-300" href="#services">خدماتنا</a><a class="transition hover:text-amber-300" href="#steps">كيف نعمل</a><a class="transition hover:text-amber-300" href="#pricing">الأسعار</a><a class="transition hover:text-amber-300" href="#faq">الأسئلة الشائعة</a><a class="transition hover:text-amber-300" href="#download">تواصل معنا</a>
         </div>
       </div>
       <div class="flex flex-col gap-3 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
@@ -619,16 +729,707 @@
     const moonIcon = document.getElementById("moon-icon");
     const mobileMenuToggle = document.getElementById("mobile-menu-toggle");
     const mobileMenu = document.getElementById("mobile-menu");
+    const mobileLanguageButton = document.getElementById("mobile-language-button");
+    const mobileThemeButton = document.getElementById("mobile-theme-button");
     const menuOpenIcon = document.getElementById("menu-open-icon");
     const menuCloseIcon = document.getElementById("menu-close-icon");
     const themeColor = document.querySelector('meta[name="theme-color"]');
     const siteHeader = document.querySelector(".site-header");
+    const upgradeButton = document.getElementById("upgrade-button");
+    const upgradeModal = document.getElementById("upgrade-modal");
+    const languageToggle = document.getElementById("language-toggle");
+    const accountButton = document.getElementById("account-button");
+    const mobileAccountButton = document.getElementById("mobile-account-button");
+    const accountModal = document.getElementById("account-modal");
+    const accountForm = document.getElementById("account-form");
+    const accountStatus = document.getElementById("account-status");
+    const accountPhoto = document.getElementById("account-photo");
+    const accountPhotoPreview = document.getElementById("account-photo-preview");
+    const accountModeToggle = document.getElementById("account-mode-toggle");
+    const accountSubmit = document.getElementById("account-submit");
+    const accountPassword = document.getElementById("account-password");
+    const accountName = document.getElementById("account-name");
+    const accountEmailInput = document.getElementById("account-email-input");
+    const accountNameField = document.getElementById("account-name-field");
+    const accountPhotoField = document.getElementById("account-photo-field");
+    const accountProfile = document.getElementById("account-profile");
+    const accountModeHint = document.getElementById("account-modal-title");
+    const serviceMapElement = document.getElementById("service-map");
+    const locateMeButton = document.getElementById("locate-me");
+    const locationStatus = document.getElementById("location-status");
+    const mapLoadStatus = document.getElementById("map-load-status");
+    const openInMapsLink = document.getElementById("open-in-maps");
+    const shareLocationLink = document.getElementById("share-location");
+    let serviceMap = null;
+    let locationMarker = null;
+    let locationAccuracyCircle = null;
+    let selectedLocation = null;
+    let locationState = { kind: "idle" };
+    let accountMode = "login";
+    let currentUser = null;
+    let selectedPhoto = "";
+    let currentLanguage = "ar";
+    let mapLoadState = "loading";
+    const translations = {
+      "منقذ — طريقك أأمن معنا": "Monqeth — Safer journeys start here",
+      "منقذ": "Monqeth",
+      "منقذ · المساعدة على الطريق": "Monqeth · Roadside assistance",
+      "اطلب المساعدة على الطريق أو استفسر عن خدمات السحب عبر واتساب. حدّد موقعك على الخريطة وشارك تفاصيل حالتك مباشرة.":
+        "Request roadside assistance or ask about towing on WhatsApp. Find your location on the map and share the details.",
+      "اطلب المساعدة عبر واتساب": "Request help on WhatsApp",
+      "حدّد موقعك": "Find my location",
+      "حدّد موقعي": "Find my location",
+      "تواصل مباشر عبر واتساب": "Direct WhatsApp contact",
+      "أكّد التوفر والسعر قبل الاتفاق": "Confirm availability and price before agreeing",
+      "خريطة تفاعلية": "Interactive map",
+      "اختر موقعك أو حدّده تلقائيًا": "Choose a point or find your location",
+      "خريطة تفاعلية لتحديد الموقع": "Interactive location map",
+      "لم يتم تحديد موقع بعد. اختر نقطة على الخريطة أو استخدم زر تحديد موقعي.":
+        "No location selected. Choose a point on the map or use Find my location.",
+      "الخريطة من OpenStreetMap. يتطلب تحميلها اتصالًا بالإنترنت.":
+        "Map data by OpenStreetMap. An internet connection is required.",
+      "خريطة OpenStreetMap جاهزة. يتطلب تحديثها اتصالًا بالإنترنت.":
+        "OpenStreetMap is ready. An internet connection is required to refresh it.",
+      "جارٍ تحميل خريطة OpenStreetMap...": "Loading OpenStreetMap...",
+      "تعذر تحميل الخريطة. تحقق من اتصال الإنترنت ثم أعد المحاولة.":
+        "The map could not load. Check your internet connection and try again.",
+      "تعذر تحميل الخريطة. تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.":
+        "The map could not load. Check your internet connection and reload the page.",
+      "لم يتم تحديد موقع بعد.": "No location selected yet.",
+      "افتح في الخرائط": "Open in Maps",
+      "شارك موقعي عبر واتساب": "Share location on WhatsApp",
+      "جارٍ تحديد موقعك. وافق على إذن الموقع عند الطلب.":
+        "Finding your location. Allow location access when prompted.",
+      "تم تحديد موقعك. الدقة التقريبية:": "Location found. Approximate accuracy:",
+      "متر": "meters",
+      "تم تحديد نقطة على الخريطة يدويًا. الدقة تعتمد على موضع الاختيار.":
+        "Map point selected manually. Accuracy depends on where you tapped.",
+      "المتصفح لا يدعم تحديد الموقع.": "This browser does not support geolocation.",
+      "لم يُسمح بالوصول إلى الموقع. فعّل إذن الموقع من إعدادات المتصفح أو التطبيق.":
+        "Location access was denied. Allow it in your browser or app settings.",
+      "انتهت مهلة تحديد الموقع. تحقق من تشغيل الموقع وحاول مرة أخرى.":
+        "Location request timed out. Check that location services are enabled and try again.",
+      "تعذر تحديد موقعك. تحقق من تشغيل خدمات الموقع وحاول مرة أخرى.":
+        "Could not find your location. Check location services and try again.",
+      "شارك موقعك مع فريق المساعدة مباشرة عبر واتساب لتنسيق الخدمة.":
+        "Share your location with our support team on WhatsApp to coordinate assistance.",
+      "حساب الملف الشخصي محفوظ على هذا الجهاز فقط. استخدم كلمة مرور فريدة ولا تستخدم كلمة مرورك لخدمات أخرى.":
+        "Your profile is stored on this device only. Use a unique password that you do not use for other services.",
+      "اختر الخطة والفترة المناسبة، ثم تواصل معنا عبر واتساب لتأكيد الاشتراك. لا تُدخل بيانات دفع في هذه الصفحة.":
+        "Choose a plan and billing period, then contact us on WhatsApp to confirm. Do not enter payment details on this page.",
+      "خدمات على الطريق": "Roadside services",
+      "تواصل معنا عبر واتساب لمعرفة الخدمات المتاحة والتكلفة في منطقتك قبل تأكيد الطلب.":
+        "Contact us on WhatsApp to confirm service availability and pricing in your area before booking.",
+      "مشاركة موقعك": "Share your location",
+      "معلومات مقدمي الخدمة": "Service provider information",
+      "نعمل على توفير تفاصيل تساعدك على اتخاذ قرار أوضح عند إطلاق الخدمة.":
+        "We provide service details to help you make an informed choice.",
+      "التنسيق مع فريق المساعدة": "Coordinate with our support team",
+      "تواصل عبر واتساب لمعرفة التوفر والتكلفة وتنسيق المساعدة حسب موقعك.":
+        "Contact us on WhatsApp to check availability, pricing, and assistance in your area.",
+      "خدمات الطرق الوعرة": "Off-road assistance",
+      "خدمات مقترحة للطرق البرية والوعرة، وفق التغطية التي ستعلن لاحقًا.":
+        "Off-road assistance is subject to local availability.",
+      "مساعدة الطرق الوعرة": "Off-road assistance",
+      "تحقق عبر واتساب من التغطية وإمكانية توفير المساعدة في منطقتك.":
+        "Contact us on WhatsApp to check coverage and assistance in your area.",
+      "تجاوز إلى المحتوى": "Skip to content",
+      "خدماتنا": "Services", "كيف نعمل": "How it works", "الأسعار": "Pricing",
+      "لمن منقذ؟": "Who is Monqeth for?", "الأسئلة الشائعة": "FAQ",
+      "دخول / حساب جديد": "Sign in / Create account", "اتصل الآن": "Call now",
+      "اتصل للطوارئ": "Emergency call", "حساب منقذ": "Monqeth account",
+      "تواصل معنا": "Contact us", "استفسر عن الإطلاق": "Ask about the launch",
+      "استفسر عن موعد الإطلاق": "Ask about the launch", "استفسر عبر واتساب": "Ask us on WhatsApp",
+      "منقذ · المساعدة على الطريق": "Monqeth · Roadside assistance",
+      "اطلب المساعدة على الطريق أو استفسر عن خدمات السحب عبر واتساب. حدّد موقعك على الخريطة وشارك تفاصيل حالتك مباشرة.":
+        "Request roadside assistance or ask about towing on WhatsApp. Find your location on the map and share the details.",
+      "اطلب المساعدة عبر واتساب": "Request help on WhatsApp",
+      "حدّد موقعك": "Find my location", "حدّد موقعي": "Find my location",
+      "حدّد موقعك بإذنك": "Find your location with permission",
+      "أكّد التوفر والسعر قبل الاتفاق": "Confirm availability and price before agreeing",
+      "خريطة تفاعلية": "Interactive map", "اختر موقعك أو حدّده تلقائيًا": "Choose a point or find your location",
+      "خريطة تفاعلية لتحديد الموقع": "Interactive location map",
+      "لم يتم تحديد موقع بعد. اختر نقطة على الخريطة أو استخدم زر تحديد موقعي.":
+        "No location selected. Choose a point on the map or use Find my location.",
+      "الخريطة من OpenStreetMap. يتطلب تحميلها اتصالًا بالإنترنت.":
+        "Map data by OpenStreetMap. An internet connection is required.",
+      "جارٍ تحميل خريطة OpenStreetMap...": "Loading OpenStreetMap...",
+      "الخريطة جاهزة. يتطلب تحديثها اتصالًا بالإنترنت.":
+        "The map is ready. An internet connection is required to refresh it.",
+      "تعذر تحميل الخريطة. تحقق من اتصال الإنترنت ثم أعد المحاولة.":
+        "The map could not load. Check your internet connection and try again.",
+      "تعذر تحميل الخريطة. تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.":
+        "The map could not load. Check your internet connection and reload the page.",
+      "لم يتم تحديد موقع بعد.": "No location selected yet.",
+      "افتح في الخرائط": "Open in Maps", "شارك موقعي عبر واتساب": "Share location on WhatsApp",
+      "جارٍ تحديد موقعك. وافق على إذن الموقع عند الطلب.":
+        "Finding your location. Allow location access when prompted.",
+      "تم تحديد موقعك. الدقة التقريبية:": "Location found. Approximate accuracy:",
+      "متر": "meters",
+      "تم تحديد نقطة على الخريطة يدويًا. الدقة تعتمد على موضع الاختيار.":
+        "Map point selected manually. Accuracy depends on where you tapped.",
+      "المتصفح لا يدعم تحديد الموقع.": "This browser does not support geolocation.",
+      "لم يُسمح بالوصول إلى الموقع. فعّل إذن الموقع من إعدادات المتصفح أو التطبيق.":
+        "Location access was denied. Allow it in your browser or app settings.",
+      "انتهت مهلة تحديد الموقع. تحقق من تشغيل الموقع وحاول مرة أخرى.":
+        "Location request timed out. Check that location services are enabled and try again.",
+      "تعذر تحديد موقعك. تحقق من تشغيل خدمات الموقع وحاول مرة أخرى.":
+        "Could not find your location. Check location services and try again.",
+      "لا تتم مشاركة إحداثياتك عبر واتساب إلا بعد الضغط على زر المشاركة ثم إرسال الرسالة. دقة الموقع تعتمد على جهازك وإشارة GPS.":
+        "Your coordinates are shared only after you choose Share on WhatsApp and send the message. Accuracy depends on your device and GPS signal.",
+      "منقذ معك على الطريق": "Monqeth is by your side",
+      "محتاج مساعدة؟ تواصل معنا الآن": "Need help? Contact us now",
+      "أرسل موقعك وتفاصيل الحالة عبر واتساب، وسيتم تأكيد التوفر والتكلفة قبل الاتفاق.":
+        "Send your location and details on WhatsApp. Availability and cost will be confirmed before you agree.",
+      "أسعار واضحة قبل الاتفاق": "Clear pricing before you agree",
+      "استفسر عن الخدمة والتكلفة": "Ask about services and pricing",
+      "تختلف التكلفة حسب نوع الخدمة والموقع والمسافة. تواصل معنا عبر واتساب لمعرفة التوفر والسعر قبل تأكيد الخدمة.":
+        "Costs vary by service, location, and distance. Contact us on WhatsApp to confirm availability and price before booking.",
+      "اسأل عن السعر والتوفر": "Ask about pricing and availability",
+      "اسأل عن الخدمة": "Ask about the service",
+      "تأكد من التوفر والسعر النهائي عبر واتساب قبل بدء الخدمة.":
+        "Confirm availability and the final price on WhatsApp before service begins.",
+      "مساعدة تناسب رحلتك": "Assistance for your journey",
+      "منقذ للأفراد والعائلات والأساطيل": "Monqeth for individuals, families, and fleets",
+      "تواصل معنا لمعرفة خيارات الخدمة والتغطية المتاحة حسب موقعك.":
+        "Contact us to check available services and coverage in your area.",
+      "خيارات مساعدة للمشاوير اليومية وداخل المدينة.": "Assistance for daily trips and city driving.",
+      "مساعدة للمسافرين بحسب موقعك وتوفر الخدمة.": "Traveler assistance, subject to location and availability.",
+      "تواصل واضح ومباشر لراحة أكبر لك ولعائلتك.": "Clear, direct communication for you and your family.",
+      "اسألنا عن حلول المساعدة المناسبة لمركبات شركتك.":
+        "Ask us about assistance options for your company vehicles.",
+      "يمكنك تحديد موقعك ومشاركته معنا عبر واتساب. متابعة الفني لحظيًا داخل الموقع غير متاحة؛ تأكد من التوفر والتكلفة مباشرة قبل الاتفاق.":
+        "Find your location and share it on WhatsApp. Technician tracking is not available on this site; confirm availability and cost directly.",
+      "أرسل نوع الخدمة وموقعك عبر واتساب لنؤكد لك السعر والتوفر قبل الاتفاق.":
+        "Send your service type and location on WhatsApp to confirm price and availability.",
+      "تعتمد التغطية على المنطقة؛ شارك موقعك عبر واتساب للتحقق من إمكانية تقديم الخدمة.":
+        "Coverage depends on the area. Share your location on WhatsApp to check availability.",
+      "شارك موقعك عبر واتساب لتنسيق الخدمة. التتبع المباشر لمقدم الخدمة داخل الموقع غير متاح.":
+        "Share your location on WhatsApp to coordinate assistance. Provider tracking is not available on this site.",
+      "استخدم زر تحديد الموقع ثم شاركه عبر واتساب. في الحالات التي تهدد الحياة، اتصل بخدمات الطوارئ المحلية.":
+        "Find your location and share it on WhatsApp. In life-threatening situations, contact local emergency services.",
+      "يمكنك التواصل معنا عبر واتساب، وسيتم نشر رابط التطبيق هنا عند توفره.":
+        "Contact us on WhatsApp. The app link will be posted here when available.",
+      "تواصل معنا عبر واتساب لمناقشة احتياجات أسطولك وخيارات الخدمة المتاحة.":
+        "Contact us on WhatsApp to discuss your fleet's needs and available services.",
+      "نعم، أرسل موقعك ونوع الخدمة عبر واتساب، وسنؤكد التكلفة قبل بدء العمل.":
+        "Yes. Send your location and service type on WhatsApp, and we will confirm the cost before work begins.",
+      "الخطة العادية": "Standard plan",
+      "استفسر عن الخطة العادية": "Ask about the Standard plan",
+      "استفسر عن بريميوم": "Ask about Premium",
+      "هل يوجد تتبع مباشر للفني على الخريطة؟": "Can I track the technician on the map?",
+      "استخدم الموقع للتواصل معنا عبر واتساب. رابط تنزيل تطبيق Android سيُنشر هنا عند توفره.":
+        "Contact us through WhatsApp on this website. The Android app download link will be posted here when available.",
+      "اختر الخطة والفترة المناسبة، ثم تواصل معنا عبر واتساب لتأكيد الاشتراك. لا تُدخل بيانات دفع في هذه الصفحة.":
+        "Choose a plan and billing period, then contact us on WhatsApp to confirm. Do not enter payment details on this page.",
+      "حساب الملف الشخصي محفوظ على هذا الجهاز فقط. استخدم كلمة مرور فريدة ولا تستخدم كلمة مرورك لخدمات أخرى.":
+        "Your profile is stored on this device only. Use a unique password that you do not use for other services.",
+      "صعوبة معرفة خيارات المساعدة المناسبة.": "Difficulty finding suitable assistance options.",
+      "الحاجة إلى وضوح أكبر في تفاصيل الخدمة والتكلفة.":
+        "The need for clearer service and pricing details.",
+      "صعوبة تنسيق المساعدة أثناء الرحلة.": "Difficulty coordinating help during a trip.",
+      "تصميم توضيحي": "Illustrative design",
+      "تصوّر لواجهة متابعة الطلب": "Preview of a request-tracking screen",
+      "طريق توضيحي": "Illustrative road", "موقع افتراضي": "Example location",
+      "مثال توضيحي": "Illustrative example",
+      "حالة التتبع": "Tracking status", "غير متاح حاليًا": "Not available yet",
+      "هذه المعاينة لا تعرض موقعًا حقيقيًا ولا تتصل بمقدم خدمة.":
+        "This preview does not show a real location or connect to a service provider.",
+      "ضمن الخدمات المخطط لها": "Among the planned services",
+      "خيارات قيد الدراسة": "Options under consideration",
+      "مساعدة برية": "Off-road assistance", "التوفر يحدد عند الإطلاق": "Availability will be announced at launch",
+      "ما نعمل على تقديمه": "What we're working toward",
+      "تجربة مساعدة أوضح على الطريق": "A clearer roadside assistance experience",
+      "هذه أهداف نعمل على تطويرها، وليست مزايا متاحة في النسخة الحالية.":
+        "These are goals in development, not features available in this version.",
+      "تحديات الطريق": "Roadside challenges", "أهداف منقذ": "Monqeth goals",
+      "تسهيل الوصول إلى خدمات المساعدة على الطريق.": "Make roadside assistance easier to access.",
+      "توضيح الأسعار والتفاصيل قبل تأكيد أي طلب.": "Make prices and details clear before a request is confirmed.",
+      "إتاحة معلومات مقدم الخدمة ومتابعة الطلب.": "Provide service-provider details and request updates.",
+      "خدمات ضمن خطة التطوير": "Services in development",
+      "نعمل على بناء تصور لخدمات متنوعة على الطريق. التوفر الفعلي والتغطية يعلنان عند الإطلاق.":
+        "We are planning a range of roadside services. Actual availability and coverage will be announced at launch.",
+      "وضوح الأسعار": "Clear pricing",
+      "نعمل على إظهار التكلفة المتوقعة قبل تأكيد الطلب عند توفر الخدمة.":
+        "We plan to show an estimate before confirmation when the service becomes available.",
+      "متابعة الطلب": "Request updates",
+      "ميزة متابعة مقدم الخدمة ووقت الوصول ضمن خطة التطوير.":
+        "Provider tracking and arrival estimates are planned features.",
+      "معلومات مقدمي الخدمة": "Provider information",
+      "نعمل على توفير تفاصيل تساعدك على اتخاذ قرار أوضح عند إطلاق الخدمة.":
+        "We plan to provide details to help you make an informed choice when the service launches.",
+      "خدمات الطرق الوعرة": "Off-road services",
+      "خدمات مقترحة للطرق البرية والوعرة، وفق التغطية التي ستعلن لاحقًا.":
+        "Proposed services for remote and rough terrain, subject to future coverage.",
+      "معلومات الخدمة": "Service information",
+      "الخدمات المعروضة تصوّر مبدئي، ولا تتوفر أسعار أو حجوزات فعلية حاليًا. راسلنا للاستفسار عن موعد الإطلاق.":
+        "The services shown are a preview. Pricing and booking are not available yet. Contact us for launch updates.",
+      "التوفر والسعر لم يعلنا بعد": "Availability and pricing are not announced yet",
+      "لمن نبني منقذ؟": "Who are we building Monqeth for?",
+      "فكرة تراعي اختلاف احتياجات السائقين": "An idea shaped around drivers' needs",
+      "نطوّر تصورًا لخدمات تناسب المشاوير اليومية والسفر واحتياجات الأساطيل.":
+        "We are planning services for daily commutes, travel, and fleet needs.",
+      "نخطط لخيارات مساعدة للمشاوير اليومية وداخل المدينة عند توفر الخدمة.":
+        "We plan to offer assistance for daily trips and city driving when the service launches.",
+      "ضمن تصورنا، خدمات مساعدة للمسافرين وفق التغطية التي ستعلن لاحقًا.":
+        "Our plans include traveler assistance, subject to coverage announced later.",
+      "نعمل على تصميم تجربة تعرض معلومات واضحة وتراعي راحة العائلة.":
+        "We are designing an experience with clear information and families in mind.",
+      "تصور لخدمات مساعدة للمركبات التشغيلية، والتفاصيل ستعلن عند الإطلاق.":
+        "Fleet assistance is part of our plans; details will be announced at launch.",
+      "كن أول من يعرف موعد الإطلاق": "Be among the first to hear about launch",
+      "التطبيق والخدمات غير متاحة بعد. راسلنا للاستفسار عن موعد الإطلاق، ولا تستخدم الصفحة لطلب مساعدة عاجلة.":
+        "The app and services are not available yet. Contact us for launch updates; do not use this page to request urgent assistance.",
+      "تنبيه: الموقع تعريفي، وليس خدمة طوارئ. الحجز والتتبع غير متاحين حاليًا؛ في الحالات العاجلة تواصل مع خدمات الطوارئ المحلية.":
+        "Notice: this is an informational site, not an emergency service. Booking and tracking are unavailable. For urgent situations, contact local emergency services.",
+      "لم تُعلن الأسعار ولم تتوفر خدمة الحجز بعد. ستنشر التفاصيل عند الإطلاق.":
+        "Pricing has not been announced and booking is not available. Details will be shared at launch.",
+      "التتبع المباشر غير متاح حاليًا. الخريطة في الصفحة معاينة توضيحية فقط.":
+        "Live tracking is not available. The map on this page is an illustration only.",
+      "هذه النسخة لا تستقبل طلبات مساعدة ولا تعمل كخدمة طوارئ. في الحالات العاجلة تواصل مع خدمات الطوارئ المحلية.":
+        "This version cannot receive assistance requests and is not an emergency service. For urgent situations, contact local emergency services.",
+      "الخدمات التجارية ما زالت قيد الإعداد. تواصل معنا للاستفسار عن التحديثات القادمة.":
+        "Business services are still being planned. Contact us for future updates.",
+      "لم يتم تفعيل التسعير أو الطلب بعد. سيُعلن عن آلية الأسعار قبل إطلاق الخدمة.":
+        "Pricing and requests are not active yet. Pricing details will be announced before launch.",
+      "لا توجد خدمة حجز أو أسعار فعلية في الوقت الحالي. لا تعتمد على هذه الصفحة لطلب مساعدة عاجلة.":
+        "Booking and actual service prices are not available. Do not rely on this page for urgent assistance.",
+      "أهلًا بك": "Welcome", "تسجيل الخروج": "Sign out", "الاسم": "Name",
+      "البريد الإلكتروني": "Email address", "كلمة المرور": "Password",
+      "الصورة الشخصية": "Profile photo", "(اختياري)": "(optional)",
+      "تسجيل الدخول": "Sign in", "إنشاء حساب جديد": "Create an account",
+      "على الطريق معك، ٢٤ ساعة / ٧ أيام": "By your side on the road, 24/7",
+      "تعطّلت سيارتك؟": "Car trouble?",
+      "طريقك أأمن": "Safer journeys", "معنا.": "start with us.",
+      "مساعدة طريق وسحب عند الطلب، بسعر تعرفه قبل الانطلاق وفنيين موثوقين يتابعونك خطوة بخطوة — حتى خارج المدينة.":
+        "On-demand roadside assistance and towing, with upfront estimates and trusted professionals to help you every step of the way—even beyond the city.",
+      "اطلب رابط التطبيق": "Get the app link", "السعر قبل الخدمة": "Upfront pricing",
+      "فنيون تم التحقق منهم": "Verified service providers",
+      "دعم على مدار الساعة": "24/7 support", "معاينة توضيحية": "Illustrative preview",
+      "تتبّع المساعدة على الخريطة": "Track assistance on the map",
+      "طريق الملك فهد": "King Fahd Road", "مخرج ٨": "Exit 8", "م": "M",
+      "فني منقذ": "Monqeth technician", "سحب وإنقاذ · مقدم خدمة موثّق": "Towing & recovery · Verified provider",
+      "وقت الوصول": "Arrival time", "حسب موقعك": "Based on your location",
+      "تفاصيل الطلب تظهر بعد التأكيد": "Request details appear after confirmation",
+      "تتبّع مباشر": "Live tracking", "موثوقون. واضحون. معك.": "Trusted. Transparent. Here for you.",
+      "٢٤/٧": "24/7", "جاهزون دائمًا": "Always ready", "سعر واضح": "Clear pricing",
+      "قبل قبول الطلب": "Before you accept", "تتبّع حي": "Live tracking",
+      "اعرف مكان المساعدة": "Know where help is", "داخل وخارج": "In and beyond",
+      "المدينة والطرق البرية": "The city and off-road routes",
+      "بخطوات بسيطة": "Simple steps", "المساعدة تبدأ من هنا": "Help starts here",
+      "من طلبك حتى وصول المساعدة — كل خطوة واضحة وتحت سيطرتك.":
+        "From your request until help arrives, every step is clear and in your control.",
+      "أرسل موقعك واحتياجك": "Share your location and what you need",
+      "حدد موقعك ونوع المساعدة المطلوبة، مثل السحب أو تشغيل البطارية.":
+        "Choose your location and the help you need, such as towing or a battery jump-start.",
+      "راجع السعر والتفاصيل": "Review the price and details",
+      "اطّلع على التكلفة التقديرية وبيانات مقدم الخدمة قبل تأكيد الطلب.":
+        "Review the estimated cost and provider details before confirming your request.",
+      "تابع المساعدة حتى وصولها": "Track your help until it arrives",
+      "تابع موقع الفني ووقت الوصول المتوقع، وتواصل معه عند الحاجة.":
+        "Follow the technician's location and estimated arrival time, and contact them if needed.",
+      "المشكلة لها حل": "There's a better way", "وداعًا للانتظار والتكلفة المجهولة": "No more waiting or unknown costs",
+      "وقت تعطل السيارة صعب بما يكفي. خلّ المساعدة تكون أسهل جزء في يومك.":
+        "A breakdown is stressful enough. Getting help should be the easiest part of your day.",
+      "الطريقة المعتادة": "The usual way",
+      "اتصالات كثيرة، ولا تعرف من سيصل أو متى.": "Endless calls, with no idea who is coming or when.",
+      "تكلفة تتغير بعد وصول السطحة.": "The price changes after the tow truck arrives.",
+      "لا يوجد تتبّع أو معلومات عن مقدم الخدمة.": "No tracking or information about the provider.",
+      "مع منقذ": "With Monqeth", "طلب واحد، ومساعدة متاحة ٢٤/٧.": "One request, with help available 24/7.",
+      "سعر مقدّم وواضح قبل تأكيدك.": "Clear, upfront pricing before you confirm.",
+      "فني موثّق وموقعه ووقت وصوله أمامك.": "See your verified technician, location, and arrival time.",
+      "مساعدة مصممة لك": "Help designed around you", "أكثر من مجرد رافعة": "More than a tow truck",
+      "من بطارية فارغة إلى إنقاذ في البر — الخبرة والمساعدة المناسبة على بُعد طلب.":
+        "From a flat battery to off-road recovery—expert help is just one request away.",
+      "سعر مقدّم": "Upfront pricing",
+      "اعرف التكلفة قبل تأكيد الطلب. لا مفاجآت ولا تفاوض على الطريق.":
+        "Know the cost before confirming. No surprises or roadside haggling.",
+      "تابع الفني على الخريطة واعرف وقت وصوله من لحظة قبول الطلب.":
+        "Track your technician on the map and see their arrival time as soon as they accept.",
+      "فنيون موثّقون": "Verified technicians",
+      "نعرض معلومات مقدم الخدمة وتقييماته لتطلب وأنت مطمئن.":
+        "Review provider details and ratings for peace of mind.",
+      "إنقاذ البر 4×4": "4×4 off-road recovery",
+      "فرق مجهزة للطرق الوعرة، مع معدات مناسبة للمساعدة خارج المدينة.":
+        "Equipped teams and suitable gear for rough terrain and help outside the city.",
+      "وضوح من البداية": "Clarity from the start",
+      "تعرف على السعر قبل ما تقرر": "Know the price before you decide",
+      "تختلف التكلفة حسب نوع الخدمة وموقعك والمسافة. نعرض السعر التقديري قبل تأكيد الطلب، ولا نضيف خدمة دون موافقتك.":
+        "Costs depend on the service, your location, and distance. We show an estimate before you confirm and never add a service without your approval.",
+      "مساعدة سريعة": "Quick assistance", "بطارية وإطارات": "Battery & tires",
+      "تشغيل بطارية، تبديل إطار أو مساعدة بسيطة على الطريق.": "A battery jump-start, tire change, or basic roadside help.",
+      "السعر يظهر قبل التأكيد": "See the price before you confirm", "اسأل عن السعر": "Ask for a quote",
+      "نقل آمن": "Safe transport", "سحب ونقل": "Towing & transport",
+      "نقل المركبة إلى الوجهة التي تختارها، وفق نوع المركبة والمسافة.":
+        "Transport your vehicle to your chosen destination, based on vehicle type and distance.",
+      "على الطريق": "On the road", "وقود ومساعدة ميدانية": "Fuel & roadside assistance",
+      "خدمات مساعدة إضافية بحسب احتياجك وموقعك وتوفر الفرق.":
+        "Additional help based on your needs, location, and team availability.",
+      "خارج المدينة": "Beyond the city", "إنقاذ 4×4": "4×4 recovery",
+      "تجهيز للطرق الوعرة والبر، حسب الموقع وطبيعة الحالة.":
+        "Off-road and desert recovery, based on your location and situation.",
+      "لا توجد أسعار ثابتة معلنة حتى الآن؛ تختلف الأسعار حسب الخدمة والموقع، ويجب تأكيدها قبل تنفيذ الطلب.":
+        "Fixed service prices are not available yet. Prices vary by service and location and must be confirmed before work begins.",
+      "اختر خطتك": "Choose your plan",
+      "مساعدة تناسب احتياجك": "The right help for you",
+      "اختر اشتراكًا شهريًا أو سنويًا بالدولار، ثم تواصل معنا عبر واتساب لتأكيد الطلب. الدفع الإلكتروني غير متاح.":
+        "Choose a monthly or yearly plan in USD, then contact us on WhatsApp to confirm. Online payment is not available.",
+      "شهري": "Monthly", "سنوي": "Yearly", "الخطة العادية": "Standard plan",
+      "منقذ عادي": "Monqeth Standard",
+      "الخدمات الأساسية لمساعدتك على الطريق.": "Essential services to help you on the road.",
+      "/ شهريًا": "/ month", "/ سنويًا": "/ year",
+      "$5 / شهريًا": "$5 / month", "$15 / شهريًا": "$15 / month",
+      "$60 / سنويًا": "$60 / year", "$180 / سنويًا": "$180 / year",
+      "اطلب الخطة العادية": "Get the Standard plan", "الأكثر شمولًا": "Most comprehensive",
+      "منقذ بريميوم": "Monqeth Premium",
+      "مزايا وأولوية إضافية لمزيد من راحة البال.": "Extra benefits and priority for greater peace of mind.",
+      "اطلب خطة بريميوم": "Get the Premium plan",
+      "اشترك في الخطة العادية": "Subscribe to Standard",
+      "اشترك في بريميوم": "Subscribe to Premium",
+      "اختر الخطة والفترة المناسبة. الدفع الإلكتروني غير متاح.":
+        "Choose a plan and billing period. Online payment is not available.",
+      "لا تترك التعطّل يعطّل يومك": "Don't let a breakdown derail your day",
+      "خلك مطمئن. منقذ معك.": "Drive with peace of mind. Monqeth is here.",
+      "روابط التحميل ستُضاف عند الإطلاق. تواصل معنا عبر واتساب للاستفسار وطلب رابط التحميل عند توفره.":
+        "Download links will be added at launch. Contact us on WhatsApp for updates and a link when available.",
+      "تواصل عبر واتساب": "Contact us on WhatsApp", "مصمم لرحلتك": "Made for your journey",
+      "منقذ معك، أيًّا كان مشوارك": "Monqeth is with you, wherever you go",
+      "خدمة تراعي اختلاف احتياجات السائقين، من مشوارك اليومي إلى أسطول شركتك.":
+        "A service for every driver, from your daily commute to your company fleet.",
+      "للمشاوير اليومية": "Daily commutes",
+      "حل سريع وواضح إذا تعطلت سيارتك في طريق العمل أو داخل المدينة.":
+        "Clear, quick help if your car breaks down on your commute or in the city.",
+      "للمسافرين": "Travelers",
+      "تتبّع المساعدة واطلب دعمًا مناسبًا لموقعك على الطريق أو خارجه.":
+        "Track help and request support wherever your journey takes you.",
+      "للسائقات والعائلة": "Drivers and families",
+      "معلومات واضحة عن مقدم الخدمة وموقعه، ومساعدة متاحة لراحة بالك في كل مشوار.":
+        "Clear provider and location details, with help available for peace of mind on every trip.",
+      "للشركات والأساطيل": "Businesses and fleets",
+      "حلول مساعدة للمركبات التشغيلية، مع إمكانية التواصل لمناقشة احتياج الأسطول.":
+        "Roadside support for business vehicles, with options tailored to your fleet.",
+      "استفسر عن الأساطيل": "Ask about fleet services", "إجابات واضحة": "Clear answers",
+      "أسئلة قد تخطر ببالك": "Frequently asked questions",
+      "كيف أعرف تكلفة الخدمة؟": "How do I know the cost?",
+      "تظهر لك التكلفة التقديرية قبل تأكيد الطلب، حتى تختار وأنت على معرفة بالسعر.":
+        "You'll see an estimated cost before confirming, so you can decide with confidence.",
+      "هل الخدمة متاحة خارج المدينة؟": "Is service available outside the city?",
+      "نعم، تتضمن خدماتنا خيارات للإنقاذ في الطرق البرية والوعرة بحسب التغطية وتوفر الفرق في موقعك.":
+        "Yes. Off-road and remote recovery options depend on coverage and team availability in your area.",
+      "هل يوجد تتبع مباشر للفني على الخريطة؟": "Can I track the technician on the map?",
+      "ماذا أفعل إذا احتجت مساعدة الآن؟": "What if I need help now?",
+      "اتصل بنا مباشرة أو تواصل عبر واتساب باستخدام أزرار المساعدة في الصفحة.":
+        "Call us or contact us on WhatsApp using the help buttons on this page.",
+      "هل التطبيق متاح للتحميل الآن؟": "Can I download the app now?",
+      "هل يمكن طلب خدمة لأسطول شركة؟": "Can I request service for a company fleet?",
+      "نعم، تواصل معنا عبر واتساب لمناقشة احتياجات أسطولك وتفاصيل الخدمة المناسبة.":
+        "Yes. Contact us on WhatsApp to discuss your fleet's needs and suitable service options.",
+      "هل أستطيع معرفة السعر قبل تنفيذ الخدمة؟": "Can I see the price before service begins?",
+      "نعم، يجب أن يظهر السعر التقديري بناءً على الخدمة والموقع قبل تأكيد الطلب، وتوافقك مطلوب قبل بدء الخدمة.":
+        "Yes. The estimate based on your service and location is shown before you confirm, and your approval is required before work begins.",
+      "طريقك أأمن معنا": "Safer journeys start here",
+      "منقذ بلس": "Monqeth Plus", "اتصل بنا": "Contact us",
+      "منقذ. جميع الحقوق محفوظة.": "Monqeth. All rights reserved.",
+      "مساعدتك على الطريق، بثقة ووضوح.": "Roadside help, with confidence and clarity.",
+      "الإعدادات والحساب": "Settings & account",
+      "فتح تسجيل الدخول أو الملف الشخصي": "Open sign in or profile",
+      "فتح الملف الشخصي": "Open profile", "تفعيل الوضع الداكن": "Enable dark mode",
+      "تفعيل الوضع الفاتح": "Enable light mode", "الوضع الداكن": "Dark mode",
+      "الوضع الفاتح": "Light mode", "تغيير المظهر": "Change theme",
+      "فتح القائمة": "Open menu", "إغلاق القائمة": "Close menu",
+      "إغلاق": "Close", "معاينة الصورة الشخصية": "Profile photo preview",
+      "تواصل مع منقذ عبر واتساب": "Contact Monqeth on WhatsApp",
+      "منقذ، الصفحة الرئيسية": "Monqeth, home page",
+      "التنقل الرئيسي": "Main navigation",
+      "احفظ الاسم وكلمة المرور من هذا الجهاز فقط": "Your name and password are stored on this device only",
+      "اكتب اسمك": "Enter your name", "name@example.com": "name@example.com",
+      "٨ أحرف على الأقل": "At least 8 characters",
+      "كلمة المرور (٨ أحرف على الأقل)": "Password (at least 8 characters)",
+      "لديك حساب؟ سجّل الدخول": "Already have an account? Sign in",
+      "إنشاء الحساب": "Create account",
+      "يوجد حساب بهذا البريد بالفعل. سجّل الدخول بدلًا من ذلك.": "An account with this email already exists. Please sign in.",
+      "البريد الإلكتروني أو كلمة المرور غير صحيحة.": "Incorrect email or password.",
+      "اكتب اسمك لإكمال إنشاء الحساب.": "Enter your name to create an account.",
+      "اختر ملف صورة صالحًا.": "Choose a valid image file.",
+      "حجم الصورة يجب ألا يتجاوز 1 ميجابايت.": "The image must be no larger than 1 MB.",
+      "تعذرت قراءة الصورة. حاول اختيار ملف آخر.": "Could not read the image. Please choose another file.",
+      "تشفير كلمة المرور غير متاح في هذا المتصفح. افتح التطبيق عبر اتصال آمن.":
+        "Password encryption is unavailable in this browser. Open the app over a secure connection.",
+      "تعذر قراءة بيانات الحسابات المحفوظة.": "Could not read the saved account data.",
+      "تم إنشاء حسابك المحلي على هذا الجهاز.": "Your local account was created on this device.",
+      "تم تسجيل الدخول.": "You are signed in.",
+      "تم تسجيل الخروج.": "You are signed out.",
+      "تعذر إكمال العملية. حاول مرة أخرى.": "Could not complete the request. Please try again.",
+      "تعذرت قراءة الحسابات المحفوظة على هذا الجهاز.": "Could not read the saved accounts on this device.",
+      "سجّل الدخول أولًا لإرسال طلب الشراء.": "Sign in first to request a subscription.",
+      "Switch language to English": "Switch language to Arabic"
+    };
+    const reverseTranslations = Object.fromEntries(
+      Object.entries(translations).map(([arabic, english]) => [english, arabic])
+    );
+    const whatsappMessages = {
+      "مرحباً منقذ، أرغب برابط التطبيق عند إطلاقه.": {
+        ar: "مرحبًا منقذ، أود معرفة موعد إطلاق التطبيق.",
+        en: "Hello Monqeth, I'd like to know when the app will launch."
+      },
+      "مرحباً منقذ، أرغب بسعر خدمة البطارية أو الإطارات.": {
+        ar: "مرحبًا منقذ، أود الاستفسار عن موعد توفر خدمة البطارية أو الإطارات.",
+        en: "Hello Monqeth, when will battery or tire assistance be available?"
+      },
+      "مرحباً منقذ، أرغب بسعر خدمة سحب ونقل السيارة.": {
+        ar: "مرحبًا منقذ، أود الاستفسار عن موعد توفر خدمة سحب ونقل السيارات.",
+        en: "Hello Monqeth, when will vehicle towing and transport be available?"
+      },
+      "مرحباً منقذ، أرغب بسعر خدمة الوقود أو المساعدة الميدانية.": {
+        ar: "مرحبًا منقذ، أود الاستفسار عن موعد توفر الوقود أو المساعدة الميدانية.",
+        en: "Hello Monqeth, when will fuel or roadside assistance be available?"
+      },
+      "مرحباً منقذ، أرغب بسعر خدمة الإنقاذ بالبر.": {
+        ar: "مرحبًا منقذ، أود الاستفسار عن موعد توفر خدمات الإنقاذ بالبر.",
+        en: "Hello Monqeth, when will off-road recovery be available?"
+      },
+      "مرحباً منقذ، أرغب بمعرفة موعد إطلاق التطبيق وطلب رابط التحميل.": {
+        ar: "مرحبًا منقذ، أود معرفة موعد إطلاق التطبيق.",
+        en: "Hello Monqeth, I'd like to know when the app will launch."
+      },
+      "مرحباً منقذ، أرغب بالاستفسار عن خدمات الأسطولات.": {
+        ar: "مرحبًا منقذ، أود الاستفسار عن الخدمات المخطط لها للأساطيل وموعد توفرها.",
+        en: "Hello Monqeth, I'd like to ask about planned fleet services and their availability."
+      },
+      "مرحباً منقذ، أحتاج مساعدة على الطريق.": {
+        ar: "مرحبًا منقذ، أحتاج مساعدة على الطريق.",
+        en: "Hello Monqeth, I need roadside assistance."
+      },
+      "مرحبًا منقذ، أحتاج مساعدة على الطريق.": {
+        ar: "مرحبًا منقذ، أحتاج مساعدة على الطريق.",
+        en: "Hello Monqeth, I need roadside assistance."
+      }
+    };
+    const originalTextByNode = new WeakMap();
+
+    function translate(value) {
+      return currentLanguage === "en"
+        ? translations[value] || value
+        : reverseTranslations[value] || value;
+    }
+
+    function renderLocationState() {
+      if (locationState.kind === "locating") {
+        locationStatus.textContent = translate("جارٍ تحديد موقعك. وافق على إذن الموقع عند الطلب.");
+        return;
+      }
+      if (locationState.kind === "error") {
+        locationStatus.textContent = translate(locationState.message);
+        return;
+      }
+      if (locationState.kind === "gps") {
+        const accuracy = Math.round(locationState.accuracy);
+        const number = accuracy.toLocaleString(currentLanguage === "en" ? "en" : "ar");
+        locationStatus.textContent = `${translate("تم تحديد موقعك. الدقة التقريبية:")} ${number} ${translate("متر")}.`;
+        return;
+      }
+      if (locationState.kind === "manual") {
+        locationStatus.textContent = translate("تم تحديد نقطة على الخريطة يدويًا. الدقة تعتمد على موضع الاختيار.");
+        return;
+      }
+      locationStatus.textContent = translate("لم يتم تحديد موقع بعد. اختر نقطة على الخريطة أو استخدم زر تحديد موقعي.");
+    }
+
+    function renderMapLoadState() {
+      const message = {
+        loading: "جارٍ تحميل خريطة OpenStreetMap...",
+        ready: "الخريطة جاهزة. يتطلب تحديثها اتصالًا بالإنترنت.",
+        error: "تعذر تحميل الخريطة. تحقق من اتصال الإنترنت ثم أعد المحاولة."
+      }[mapLoadState];
+      mapLoadStatus.textContent = translate(message);
+    }
+
+    function updateSelectedLocation(lat, lng, accuracy, kind) {
+      selectedLocation = { lat, lng, accuracy };
+      locationState = { kind, accuracy };
+      if (locationMarker) serviceMap.removeLayer(locationMarker);
+      if (locationAccuracyCircle) serviceMap.removeLayer(locationAccuracyCircle);
+
+      locationMarker = window.L.circleMarker([lat, lng], {
+        radius: 9,
+        color: "#ffffff",
+        weight: 3,
+        fillColor: "#f59e0b",
+        fillOpacity: 1
+      }).addTo(serviceMap);
+      if (accuracy !== null) {
+        locationAccuracyCircle = window.L.circle([lat, lng], {
+          radius: accuracy,
+          color: "#d97706",
+          weight: 1,
+          fillColor: "#fbbf24",
+          fillOpacity: 0.18
+        }).addTo(serviceMap);
+      }
+
+      renderSelectedLocationLinks();
+      renderLocationState();
+    }
+
+    function renderSelectedLocationLinks() {
+      if (!selectedLocation) return;
+      const { lat, lng, accuracy } = selectedLocation;
+      const coordinates = `${lat.toFixed(6)},${lng.toFixed(6)}`;
+      openInMapsLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coordinates)}`;
+      openInMapsLink.classList.remove("hidden");
+      openInMapsLink.classList.add("inline-flex");
+      const message = currentLanguage === "en"
+        ? `Hello Monqeth, I need roadside assistance. My selected location is ${coordinates}${accuracy === null ? "" : ` (estimated accuracy: ${Math.round(accuracy)} m)`}. Please confirm availability and price.`
+        : `مرحبًا منقذ، أحتاج مساعدة على الطريق. موقعي المحدد: ${coordinates}${accuracy === null ? "" : ` (الدقة التقريبية: ${Math.round(accuracy)} متر)`}. يرجى تأكيد التوفر والتكلفة.`;
+      shareLocationLink.href = `https://wa.me/201121121031?text=${encodeURIComponent(message)}`;
+      shareLocationLink.classList.remove("hidden");
+      shareLocationLink.classList.add("inline-flex");
+    }
+
+    function initializeServiceMap() {
+      if (!window.L) {
+        mapLoadState = "error";
+        renderMapLoadState();
+        locateMeButton.disabled = true;
+        return;
+      }
+
+      serviceMap = window.L.map(serviceMapElement, {
+        center: [20, 0],
+        zoom: 2,
+        scrollWheelZoom: false,
+        worldCopyJump: true
+      });
+      window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+      }).on("tileerror", () => {
+        mapLoadState = "error";
+        renderMapLoadState();
+      }).on("tileload", () => {
+        if (mapLoadState !== "ready") {
+          mapLoadState = "ready";
+          renderMapLoadState();
+        }
+      }).addTo(serviceMap);
+      window.L.control.scale({ imperial: false }).addTo(serviceMap);
+      serviceMap.on("click", (event) => {
+        updateSelectedLocation(event.latlng.lat, event.latlng.lng, null, "manual");
+      });
+
+      locateMeButton.addEventListener("click", () => {
+        if (!navigator.geolocation) {
+          locationState = { kind: "error", message: "المتصفح لا يدعم تحديد الموقع." };
+          renderLocationState();
+          return;
+        }
+        locationState = { kind: "locating" };
+        locateMeButton.disabled = true;
+        renderLocationState();
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            locateMeButton.disabled = false;
+            const { latitude, longitude, accuracy } = position.coords;
+            updateSelectedLocation(latitude, longitude, accuracy, "gps");
+            serviceMap.fitBounds(locationAccuracyCircle.getBounds(), { maxZoom: 17, padding: [24, 24] });
+          },
+          (error) => {
+            locateMeButton.disabled = false;
+            const message = error.code === error.PERMISSION_DENIED
+              ? "لم يُسمح بالوصول إلى الموقع. فعّل إذن الموقع من إعدادات المتصفح أو التطبيق."
+              : error.code === error.TIMEOUT
+                ? "انتهت مهلة تحديد الموقع. تحقق من تشغيل الموقع وحاول مرة أخرى."
+                : "تعذر تحديد موقعك. تحقق من تشغيل خدمات الموقع وحاول مرة أخرى.";
+            locationState = { kind: "error", message };
+            renderLocationState();
+          },
+          { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }
+        );
+      });
+
+      mapLoadState = "loading";
+      renderMapLoadState();
+      window.setTimeout(() => serviceMap.invalidateSize(), 0);
+    }
+
+    function applyLanguage(language) {
+      currentLanguage = language;
+      const english = language === "en";
+      document.documentElement.lang = english ? "en" : "ar";
+      document.documentElement.dir = english ? "ltr" : "rtl";
+      document.querySelectorAll('a[href*="wa.me"]').forEach((link) => {
+        const url = new URL(link.href);
+        const messageKey = link.dataset.whatsappMessage || url.searchParams.get("text");
+        const messages = whatsappMessages[messageKey];
+        if (!messages) return;
+        link.dataset.whatsappMessage = messageKey;
+        url.searchParams.set("text", messages[english ? "en" : "ar"]);
+        link.href = url.toString();
+      });
+      languageToggle.textContent = english ? "عربي" : "EN";
+      document.getElementById("mobile-language-label").textContent = english ? "العربية" : "English";
+      languageToggle.setAttribute("aria-label", english ? "Switch language to Arabic" : "Switch language to English");
+      document.title = translate("منقذ — طريقك أأمن معنا");
+      const description = english
+        ? "Monqeth roadside assistance and towing. Find your location and contact our team on WhatsApp to confirm availability and pricing."
+        : "منقذ لخدمات المساعدة على الطريق والسحب. حدّد موقعك على الخريطة وتواصل معنا عبر واتساب لتأكيد التوفر والتكلفة.";
+      document.querySelector('meta[name="description"]').content = description;
+      document.querySelector('meta[property="og:title"]').content = document.title;
+      document.querySelector('meta[property="og:description"]').content = description;
+      document.querySelector('meta[property="og:locale"]').content = english ? "en_US" : "ar_AR";
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let textNode;
+      while ((textNode = walker.nextNode())) {
+        if (textNode.parentElement.closest("#profile-name, #profile-email, #account-button-label, #mobile-account-label")) continue;
+        const content = textNode.nodeValue;
+        const trimmed = content.trim();
+        if (!trimmed) continue;
+        if (!originalTextByNode.has(textNode)) originalTextByNode.set(textNode, trimmed);
+        const source = originalTextByNode.get(textNode);
+        const localized = english ? translations[source] || source : source;
+        if (localized !== trimmed) {
+          textNode.nodeValue = content.replace(trimmed, localized);
+        }
+      }
+      document.getElementById("account-close").setAttribute("aria-label", translate("إغلاق"));
+      document.getElementById("upgrade-close").setAttribute("aria-label", translate("إغلاق"));
+      document.getElementById("profile-avatar").alt = translate("الصورة الشخصية");
+      accountPhotoPreview.alt = translate("معاينة الصورة الشخصية");
+      accountName.placeholder = translate("اكتب اسمك");
+      accountEmailInput.placeholder = translate("name@example.com");
+      accountPassword.placeholder = translate("٨ أحرف على الأقل");
+      setAccountMode(accountMode);
+      updateAccountInterface();
+      document.querySelectorAll("[aria-label], [title], [placeholder], img[alt]").forEach((element) => {
+        ["aria-label", "title", "placeholder", "alt"].forEach((attribute) => {
+          if (element !== languageToggle && element.hasAttribute(attribute)) {
+            element.setAttribute(attribute, translate(element.getAttribute(attribute)));
+          }
+        });
+      });
+      if (serviceMap) {
+        renderSelectedLocationLinks();
+        renderLocationState();
+        renderMapLoadState();
+      }
+      updateAccountInterface();
+      try {
+        localStorage.setItem("monqeth-language", language);
+      } catch (error) {
+        console.error("Could not save the selected language:", error);
+      }
+    }
 
     function syncThemeControl() {
       const isDark = document.documentElement.classList.contains("dark");
       sunIcon.classList.toggle("hidden", !isDark);
       moonIcon.classList.toggle("hidden", isDark);
-      themeToggle.setAttribute("aria-label", isDark ? "تفعيل الوضع الفاتح" : "تفعيل الوضع الداكن");
+      document.getElementById("mobile-theme-sun").classList.toggle("hidden", !isDark);
+      document.getElementById("mobile-theme-moon").classList.toggle("hidden", isDark);
+      const nextMode = isDark ? "الوضع الفاتح" : "الوضع الداكن";
+      themeToggle.setAttribute("aria-label", translate(isDark ? "تفعيل الوضع الفاتح" : "تفعيل الوضع الداكن"));
+      themeToggle.title = translate("تغيير المظهر");
+      document.getElementById("mobile-theme-label").textContent = translate(nextMode);
       themeColor.setAttribute("content", isDark ? "#0c1421" : "#f7f8fa");
     }
 
@@ -639,6 +1440,49 @@
       } catch (_) {}
       syncThemeControl();
     });
+    mobileThemeButton.addEventListener("click", () => {
+      setMobileMenuOpen(false);
+      themeToggle.click();
+    });
+
+    languageToggle.addEventListener("click", () => {
+      applyLanguage(currentLanguage === "ar" ? "en" : "ar");
+    });
+    mobileLanguageButton.addEventListener("click", () => {
+      setMobileMenuOpen(false);
+      applyLanguage(currentLanguage === "ar" ? "en" : "ar");
+    });
+
+    function showUpgradeModal() {
+      upgradeModal.hidden = false;
+      document.getElementById("purchase-status").textContent = "";
+      window.setTimeout(() => {
+        upgradeModal.querySelector(".subscription-choice[aria-pressed='true']").focus();
+      }, 0);
+    }
+
+    function closeUpgradeModal(restoreFocus = true) {
+      upgradeModal.hidden = true;
+      if (restoreFocus) upgradeButton.focus();
+    }
+
+    upgradeButton.addEventListener("click", showUpgradeModal);
+    document.getElementById("upgrade-close").addEventListener("click", () => closeUpgradeModal());
+    upgradeModal.addEventListener("click", (event) => {
+      if (event.target === upgradeModal) closeUpgradeModal();
+    });
+
+    document.querySelectorAll(".subscription-choice").forEach((choice) => {
+      choice.addEventListener("click", () => {
+        const planCard = choice.closest("article");
+        planCard.querySelectorAll(".subscription-choice").forEach((option) => {
+          option.setAttribute("aria-pressed", String(option === choice));
+        });
+        const purchaseButton = planCard.querySelector(".plan-purchase");
+        purchaseButton.dataset.cycle = choice.dataset.cycle;
+        purchaseButton.dataset.price = choice.dataset.price;
+      });
+    });
 
     function setMobileMenuOpen(isOpen) {
       mobileMenu.hidden = !isOpen;
@@ -646,6 +1490,259 @@
       mobileMenuToggle.setAttribute("aria-label", isOpen ? "إغلاق القائمة" : "فتح القائمة");
       menuOpenIcon.classList.toggle("hidden", isOpen);
       menuCloseIcon.classList.toggle("hidden", !isOpen);
+    }
+
+    function readAccounts() {
+      const saved = localStorage.getItem("monqeth-accounts-v1");
+      if (!saved) return {};
+      const accounts = JSON.parse(saved);
+      if (!accounts || typeof accounts !== "object" || Array.isArray(accounts)) {
+        throw new Error("تعذر قراءة بيانات الحسابات المحفوظة.");
+      }
+      return accounts;
+    }
+
+    function encodeBytes(bytes) {
+      return btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""));
+    }
+
+    async function hashPassword(password, salt) {
+      if (!window.crypto || !window.crypto.subtle) {
+        throw new Error("تشفير كلمة المرور غير متاح في هذا المتصفح. افتح التطبيق عبر اتصال آمن.");
+      }
+      const key = await window.crypto.subtle.importKey(
+        "raw",
+        new TextEncoder().encode(password),
+        "PBKDF2",
+        false,
+        ["deriveBits"]
+      );
+      const bits = await window.crypto.subtle.deriveBits(
+        { name: "PBKDF2", hash: "SHA-256", salt, iterations: 120000 },
+        key,
+        256
+      );
+      return Array.from(new Uint8Array(bits), (byte) => byte.toString(16).padStart(2, "0")).join("");
+    }
+
+    function passwordsMatch(first, second) {
+      if (first.length !== second.length) return false;
+      let difference = 0;
+      for (let index = 0; index < first.length; index += 1) {
+        difference |= first.charCodeAt(index) ^ second.charCodeAt(index);
+      }
+      return difference === 0;
+    }
+
+    function readSelectedPhoto(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) {
+          resolve("");
+          return;
+        }
+        if (!file.type.startsWith("image/")) {
+          reject(new Error("اختر ملف صورة صالحًا."));
+          return;
+        }
+        if (file.size > 1024 * 1024) {
+          reject(new Error("حجم الصورة يجب ألا يتجاوز 1 ميجابايت."));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error("تعذرت قراءة الصورة. حاول اختيار ملف آخر."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function setAccountMode(mode) {
+      accountMode = mode;
+      const signingUp = mode === "signup";
+      accountModeHint.textContent = translate(signingUp ? "إنشاء حساب جديد" : "أهلًا بك");
+      accountNameField.hidden = !signingUp;
+      accountPhotoField.hidden = !signingUp;
+      accountName.required = signingUp;
+      accountPassword.autocomplete = signingUp ? "new-password" : "current-password";
+      document.getElementById("account-password-label").textContent = translate(signingUp ? "كلمة المرور (٨ أحرف على الأقل)" : "كلمة المرور");
+      accountSubmit.textContent = translate(signingUp ? "إنشاء الحساب" : "تسجيل الدخول");
+      accountModeToggle.textContent = translate(signingUp ? "لديك حساب؟ سجّل الدخول" : "إنشاء حساب جديد");
+    }
+
+    function updateAccountInterface() {
+      const label = document.getElementById("account-button-label");
+      const avatar = document.getElementById("account-avatar");
+      const defaultIcon = document.getElementById("account-default-icon");
+      const loggedIn = Boolean(currentUser);
+      label.textContent = loggedIn ? currentUser.name : translate("دخول / حساب جديد");
+      document.getElementById("mobile-account-label").textContent =
+        loggedIn ? currentUser.name : translate("دخول / حساب جديد");
+      accountButton.setAttribute("aria-label", translate(loggedIn ? "فتح الملف الشخصي" : "فتح تسجيل الدخول أو الملف الشخصي"));
+      if (loggedIn && currentUser.avatar) {
+        avatar.src = currentUser.avatar;
+        avatar.classList.remove("hidden");
+        defaultIcon.classList.add("hidden");
+      } else {
+        avatar.removeAttribute("src");
+        avatar.classList.add("hidden");
+        defaultIcon.classList.remove("hidden");
+      }
+      accountForm.hidden = loggedIn;
+      accountModeToggle.hidden = loggedIn;
+      accountProfile.hidden = !loggedIn;
+      if (loggedIn) {
+        document.getElementById("profile-name").textContent = currentUser.name;
+        document.getElementById("profile-email").textContent = currentUser.email;
+        const profileAvatar = document.getElementById("profile-avatar");
+        if (currentUser.avatar) {
+          profileAvatar.src = currentUser.avatar;
+          profileAvatar.classList.remove("hidden");
+        } else {
+          profileAvatar.removeAttribute("src");
+          profileAvatar.classList.add("hidden");
+        }
+      }
+    }
+
+    function showAccountModal(message) {
+      accountStatus.textContent = message ? translate(message) : "";
+      accountModal.hidden = false;
+      updateAccountInterface();
+      window.setTimeout(() => {
+        const focusTarget = currentUser
+          ? document.getElementById("account-logout")
+          : accountEmailInput;
+        focusTarget.focus();
+      }, 0);
+    }
+
+    function closeAccountModal() {
+      accountModal.hidden = true;
+      const visibleAccountButton = accountButton.getClientRects().length > 0;
+      (visibleAccountButton ? accountButton : mobileMenuToggle).focus();
+    }
+
+    function setCurrentUser(user) {
+      currentUser = user;
+      if (user) {
+        sessionStorage.setItem("monqeth-active-account", user.email);
+      } else {
+        sessionStorage.removeItem("monqeth-active-account");
+      }
+      updateAccountInterface();
+    }
+
+    accountButton.addEventListener("click", () => showAccountModal(""));
+    mobileAccountButton.addEventListener("click", () => {
+      setMobileMenuOpen(false);
+      showAccountModal("");
+    });
+    document.getElementById("account-close").addEventListener("click", closeAccountModal);
+    accountModal.addEventListener("click", (event) => {
+      if (event.target === accountModal) closeAccountModal();
+    });
+    accountModeToggle.addEventListener("click", () => {
+      accountStatus.textContent = "";
+      selectedPhoto = "";
+      accountPhoto.value = "";
+      accountPhotoPreview.classList.add("hidden");
+      setAccountMode(accountMode === "login" ? "signup" : "login");
+    });
+    accountPhoto.addEventListener("change", async () => {
+      accountStatus.textContent = "";
+      try {
+        selectedPhoto = await readSelectedPhoto(accountPhoto.files[0]);
+        if (selectedPhoto) {
+          accountPhotoPreview.src = selectedPhoto;
+          accountPhotoPreview.classList.remove("hidden");
+        } else {
+          accountPhotoPreview.classList.add("hidden");
+        }
+      } catch (error) {
+        selectedPhoto = "";
+        accountPhoto.value = "";
+        accountPhotoPreview.classList.add("hidden");
+        accountStatus.textContent = translate(error.message);
+      }
+    });
+    accountForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      accountStatus.textContent = "";
+      accountSubmit.disabled = true;
+      try {
+        const email = accountEmailInput.value.trim().toLowerCase();
+        const password = accountPassword.value;
+        const accounts = readAccounts();
+        if (accountMode === "signup") {
+          const name = accountName.value.trim();
+          if (!name) throw new Error("اكتب اسمك لإكمال إنشاء الحساب.");
+          if (accounts[email]) throw new Error("يوجد حساب بهذا البريد بالفعل. سجّل الدخول بدلًا من ذلك.");
+          const salt = window.crypto.getRandomValues(new Uint8Array(16));
+          const passwordHash = await hashPassword(password, salt);
+          const user = {
+            name,
+            email,
+            salt: encodeBytes(salt),
+            passwordHash,
+            avatar: selectedPhoto
+          };
+          accounts[email] = user;
+          localStorage.setItem("monqeth-accounts-v1", JSON.stringify(accounts));
+          setCurrentUser(user);
+          accountStatus.textContent = translate("تم إنشاء حسابك المحلي على هذا الجهاز.");
+        } else {
+          const user = accounts[email];
+          if (!user || !user.salt || !user.passwordHash) {
+            throw new Error("البريد الإلكتروني أو كلمة المرور غير صحيحة.");
+          }
+          const salt = Uint8Array.from(atob(user.salt), (character) => character.charCodeAt(0));
+          const passwordHash = await hashPassword(password, salt);
+          if (!passwordsMatch(passwordHash, user.passwordHash)) {
+            throw new Error("البريد الإلكتروني أو كلمة المرور غير صحيحة.");
+          }
+          setCurrentUser(user);
+          accountStatus.textContent = translate("تم تسجيل الدخول.");
+        }
+      } catch (error) {
+        console.error("Account operation failed:", error);
+        accountStatus.textContent = translate(error.message || "تعذر إكمال العملية. حاول مرة أخرى.");
+      } finally {
+        accountSubmit.disabled = false;
+      }
+    });
+    document.getElementById("account-logout").addEventListener("click", () => {
+      setCurrentUser(null);
+      setAccountMode("login");
+      accountStatus.textContent = translate("تم تسجيل الخروج.");
+    });
+    document.querySelectorAll(".plan-purchase").forEach((link) => {
+      link.addEventListener("click", () => {
+        const cycle = link.dataset.cycle;
+        const price = link.dataset.price;
+        const plan = currentLanguage === "en" ? link.dataset.planEn : link.dataset.plan;
+        const period = currentLanguage === "en"
+          ? (cycle === "monthly" ? "per month" : "per year")
+          : (cycle === "monthly" ? "شهريًا" : "سنويًا");
+        const message = currentLanguage === "en"
+          ? `Hello Monqeth, I would like to ask about the ${plan} plan for $${price} ${period}.`
+          : `مرحبًا منقذ، أود الاستفسار عن خطة ${plan} بسعر ${price} دولار ${period}.`;
+        window.location.href = `https://wa.me/201121121031?text=${encodeURIComponent(message)}`;
+      });
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !accountModal.hidden) closeAccountModal();
+      if (event.key === "Escape" && !upgradeModal.hidden) closeUpgradeModal();
+    });
+
+    try {
+      const activeEmail = sessionStorage.getItem("monqeth-active-account");
+      if (activeEmail) {
+        currentUser = readAccounts()[activeEmail] || null;
+        if (!currentUser) sessionStorage.removeItem("monqeth-active-account");
+      }
+      updateAccountInterface();
+    } catch (error) {
+      console.error("Could not restore the local account:", error);
+      accountStatus.textContent = translate("تعذرت قراءة الحسابات المحفوظة على هذا الجهاز.");
     }
 
     function syncHeaderState() {
@@ -697,7 +1794,15 @@
       });
     }, { passive: true });
 
+    document.addEventListener("DOMContentLoaded", initializeServiceMap, { once: true });
     syncThemeControl();
+    try {
+      const savedLanguage = localStorage.getItem("monqeth-language");
+      applyLanguage(savedLanguage === "en" ? "en" : "ar");
+    } catch (error) {
+      console.error("Could not load the selected language:", error);
+      applyLanguage("ar");
+    }
     setMobileMenuOpen(false);
     syncHeaderState();
     document.getElementById("year").textContent = new Date().getFullYear();
