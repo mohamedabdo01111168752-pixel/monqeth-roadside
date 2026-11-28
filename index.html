@@ -64,7 +64,7 @@
       background-image: linear-gradient(rgba(255,255,255,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.055) 1px, transparent 1px);
       background-size: 30px 30px;
     }
-    .live-map { width: 100%; height: 390px; direction: ltr; background: #e8edf3; }
+    .live-map { width: 100%; height: clamp(300px, 38vw, 390px); direction: ltr; background: #e8edf3; }
     .leaflet-container { font-family: Tahoma, Arial, sans-serif; }
     .leaflet-control-attribution { font-size: 10px !important; }
     html:not(.dark) header nav .text-white,
@@ -271,6 +271,25 @@
       transform: rotate(-17deg);
     }
     .whatsapp-pulse { animation: pulse-ring 2.2s ease-out infinite; }
+    .azzo-window {
+      position: fixed; right: 1.25rem; bottom: 6rem; z-index: 45;
+      display: flex; width: min(24rem, calc(100vw - 2.5rem));
+      height: min(34rem, calc(100dvh - 8rem)); flex-direction: column;
+      overflow: hidden; border: 1px solid var(--line); border-radius: 1.25rem;
+      background: var(--card); color: var(--ink); box-shadow: 0 24px 70px rgba(0,0,0,.28);
+    }
+    .azzo-window[hidden] { display: none; }
+    .azzo-messages { display: flex; flex: 1; flex-direction: column; gap: .75rem; overflow-y: auto; padding: 1rem; }
+    .azzo-message { max-width: 90%; border-radius: 1rem; padding: .75rem .9rem; font-size: .9rem; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .azzo-message-assistant { align-self: flex-start; background: var(--paper); }
+    .azzo-message-user { align-self: flex-end; background: #fbbf24; color: #101827; }
+    .azzo-message-tools { display: flex; justify-content: flex-end; margin-top: .35rem; }
+    .azzo-compose { display: flex; align-items: flex-end; gap: .5rem; border-top: 1px solid var(--line); padding: .75rem; }
+    .azzo-input { min-width: 0; min-height: 2.75rem; max-height: 7rem; flex: 1; resize: vertical; border: 1px solid var(--line); border-radius: .75rem; background: var(--paper); color: var(--ink); padding: .65rem .75rem; }
+    .azzo-input:focus { outline: 2px solid #f59e0b; outline-offset: 1px; }
+    @media (max-width: 480px) {
+      .azzo-window { right: .75rem; bottom: 5.5rem; width: calc(100vw - 1.5rem); height: min(34rem, calc(100dvh - 7rem)); }
+    }
     @keyframes pulse-ring {
       0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, .42); }
       70% { box-shadow: 0 0 0 15px rgba(37, 211, 102, 0); }
@@ -346,7 +365,7 @@
           </button>
         </div>
       </div>
-      <a href="#download" class="font-bold text-amber-700 dark:text-amber-300">اطلب المساعدة</a>
+      <a href="#download" class="font-bold text-amber-700 dark:text-amber-300">استفسر عن الخدمة</a>
     </div>
   </header>
 
@@ -462,23 +481,21 @@
           </div>
         </div>
 
-        <div class="scene-3d relative mx-auto w-full max-w-[500px]">
-          <div class="absolute -right-5 top-16 z-10 rounded-2xl border border-white/10 bg-[#1a283a]/95 p-4 shadow-2xl backdrop-blur-md sm:-right-8">
-            <div class="flex items-center gap-3">
-              <span class="grid h-10 w-10 place-items-center rounded-xl bg-emerald-400/15 text-emerald-300">
-                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="1.7"/></svg>
-              </span>
-              <div><p class="text-xs text-slate-400">خريطة تفاعلية</p><p class="mt-1 text-sm font-bold">اختر موقعك أو حدّده تلقائيًا</p></div>
-            </div>
+        <div class="relative mx-auto w-full max-w-[560px]">
+          <div class="mb-4 flex items-center gap-3 px-1">
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-400/15 text-emerald-300">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="1.7"/></svg>
+            </span>
+            <div><p class="text-xs text-slate-400">خريطة تفاعلية</p><p class="mt-1 text-sm font-bold">اختر موقعك أو حدّده تلقائيًا</p></div>
           </div>
-          <div class="overflow-hidden rounded-[2rem] border border-white/10 shadow-2xl shadow-black/30">
+          <div class="overflow-hidden rounded-2xl border border-white/10 bg-[#101827] shadow-2xl shadow-black/30">
             <div id="service-map" class="live-map" role="application" aria-label="خريطة تفاعلية لتحديد الموقع"></div>
             <div class="flex flex-col gap-3 bg-[#101827]/95 p-4 text-white sm:flex-row sm:items-center sm:justify-between sm:p-5">
               <div class="min-w-0">
                 <p id="location-status" class="text-sm font-bold" role="status" aria-live="polite">لم يتم تحديد موقع بعد.</p>
                 <p id="map-load-status" class="mt-1 text-xs text-slate-400">الخريطة من OpenStreetMap. يتطلب تحميلها اتصالًا بالإنترنت.</p>
               </div>
-              <div class="flex shrink-0 gap-2">
+              <div class="flex flex-wrap gap-2">
                 <button id="locate-me" type="button" class="min-h-11 rounded-xl bg-amber-400 px-4 text-sm font-bold text-slate-950 transition hover:bg-amber-300">حدّد موقعي</button>
                 <a id="open-in-maps" class="hidden min-h-11 items-center rounded-xl border border-white/20 px-4 text-sm font-bold transition hover:bg-white/10" target="_blank" rel="noopener noreferrer">افتح في الخرائط</a>
                 <a id="share-location" class="hidden min-h-11 items-center rounded-xl bg-emerald-500 px-4 text-sm font-bold text-white transition hover:bg-emerald-400" target="_blank" rel="noopener noreferrer">شارك موقعي عبر واتساب</a>
@@ -590,7 +607,7 @@
           <h2 class="mt-3 text-3xl font-black tracking-tight sm:text-4xl">استفسر عن الخدمة والتكلفة</h2>
           <p class="mt-4 leading-7 theme-muted">تختلف التكلفة حسب نوع الخدمة والموقع والمسافة. تواصل معنا عبر واتساب لمعرفة التوفر والسعر قبل تأكيد الخدمة.</p>
         </div>
-        <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <article class="pricing-card depth-card rounded-2xl border theme-line theme-surface p-6">
             <span class="text-sm font-bold text-amber-600 dark:text-amber-400">مساعدة سريعة</span><h3 class="mt-3 text-xl font-black">بطارية وإطارات</h3>
             <p class="mt-3 text-sm leading-6 theme-muted">تشغيل بطارية، تبديل إطار أو مساعدة بسيطة على الطريق.</p>
@@ -602,12 +619,6 @@
             <p class="mt-3 text-sm leading-6 theme-muted">نقل المركبة إلى الوجهة التي تختارها، وفق نوع المركبة والمسافة.</p>
             <p class="mt-5 border-t theme-line pt-4 text-sm font-bold">اسأل عن السعر والتوفر</p>
             <a class="mt-5 inline-flex font-bold text-amber-700 hover:underline dark:text-amber-300" href="https://wa.me/201121121031?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D9%86%D9%82%D8%B0%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%B3%D8%B9%D8%B1%20%D8%AE%D8%AF%D9%85%D8%A9%20%D8%B3%D8%AD%D8%A8%20%D9%88%D9%86%D9%82%D9%84%20%D8%A7%D9%84%D8%B3%D9%8A%D8%A7%D8%B1%D8%A9." target="_blank" rel="noopener noreferrer">استفسر عن الخدمة <span class="mr-2" aria-hidden="true">←</span></a>
-          </article>
-          <article class="pricing-card depth-card rounded-2xl border theme-line theme-surface p-6">
-            <span class="text-sm font-bold text-amber-600 dark:text-amber-400">على الطريق</span><h3 class="mt-3 text-xl font-black">وقود ومساعدة ميدانية</h3>
-            <p class="mt-3 text-sm leading-6 theme-muted">خدمات مساعدة إضافية بحسب احتياجك وموقعك وتوفر الفرق.</p>
-            <p class="mt-5 border-t theme-line pt-4 text-sm font-bold">اسأل عن السعر والتوفر</p>
-            <a class="mt-5 inline-flex font-bold text-amber-700 hover:underline dark:text-amber-300" href="https://wa.me/201121121031?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D9%86%D9%82%D8%B0%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%B3%D8%B9%D8%B1%20%D8%AE%D8%AF%D9%85%D8%A9%20%D8%A7%D9%84%D9%88%D9%82%D9%88%D8%AF%20%D8%A3%D9%88%20%D8%A7%D9%84%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%D8%A9%20%D8%A7%D9%84%D9%85%D9%8A%D8%AF%D8%A7%D9%86%D9%8A%D8%A9." target="_blank" rel="noopener noreferrer">استفسر عن الخدمة <span class="mr-2" aria-hidden="true">←</span></a>
           </article>
           <article class="pricing-card depth-card rounded-2xl border theme-line theme-surface p-6">
             <span class="text-sm font-bold text-amber-600 dark:text-amber-400">خارج المدينة</span><h3 class="mt-3 text-xl font-black">إنقاذ 4×4</h3>
@@ -723,6 +734,33 @@
     <svg class="h-7 w-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.82 11.82 0 0 0 12.1 0C5.55 0 .22 5.33.22 11.89c0 2.1.55 4.15 1.6 5.96L.12 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.56 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.17-3.48-8.42ZM12.1 21.78h-.01c-1.78 0-3.53-.48-5.05-1.38l-.36-.21-3.74.98 1-3.64-.24-.37a9.85 9.85 0 0 1-1.51-5.27c0-5.47 4.45-9.92 9.93-9.92a9.85 9.85 0 0 1 7.02 2.91 9.86 9.86 0 0 1 2.9 7.02c0 5.48-4.45 9.93-9.94 9.93Zm5.45-7.44c-.3-.15-1.77-.87-2.05-.97-.28-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.18.2-.35.22-.65.07-.3-.15-1.26-.47-2.4-1.49-.89-.79-1.49-1.77-1.67-2.07-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51l-.57-.01c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.2 5.09 4.49.71.3 1.27.49 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35Z"/></svg>
   </a>
 
+  <section id="azzo-window" class="azzo-window" role="dialog" aria-modal="false" aria-labelledby="azzo-title" hidden>
+    <header class="flex items-center justify-between gap-3 bg-[#101827] px-4 py-3 text-white">
+      <div class="flex items-center gap-3">
+        <span class="grid h-10 w-10 place-items-center rounded-full bg-amber-400 text-slate-950" aria-hidden="true">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none"><path d="M7 9h10a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-2l-3 2-3-2H7a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 14h.01M15 14h.01M9 4v3m6-3v3M8 17h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </span>
+        <div><h2 id="azzo-title" class="font-black">عزوز</h2><p class="text-xs text-slate-300">مساعد منقذ</p></div>
+      </div>
+      <button id="azzo-close" type="button" class="grid h-9 w-9 place-items-center rounded-full border border-white/20 text-xl" aria-label="إغلاق">×</button>
+    </header>
+    <p class="border-b theme-line px-4 py-2 text-xs leading-5 theme-muted">عزوز دليل أولي لأعراض وصيانة السيارات. الاحتمالات عامة وليست تشخيصًا؛ اتبع دليل المالك واستعن بفني، وتوقف بأمان عند أي خطر.</p>
+    <div id="azzo-messages" class="azzo-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
+    <div id="azzo-status" class="sr-only" role="status" aria-live="polite"></div>
+    <form id="azzo-form" class="azzo-compose">
+      <button id="azzo-voice" type="button" class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border theme-line" aria-label="تحدث إلى عزوز" title="تحدث إلى عزوز">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+      <textarea id="azzo-input" class="azzo-input" rows="1" maxlength="600" placeholder="اكتب سؤالك..." aria-label="اكتب سؤالك لعزوز"></textarea>
+      <button id="azzo-send" type="submit" class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-amber-400 text-slate-950" aria-label="إرسال">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </form>
+  </section>
+  <button id="azzo-toggle" type="button" class="fixed bottom-5 right-5 z-40 grid h-14 w-14 place-items-center rounded-full bg-amber-400 text-slate-950 shadow-xl transition hover:scale-105 sm:bottom-7 sm:right-7" aria-label="افتح دردشة عزوز" aria-haspopup="dialog" aria-controls="azzo-window">
+    <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 9h10a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-2l-3 2-3-2H7a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 14h.01M15 14h.01M9 4v3m6-3v3M8 17h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+  </button>
+
   <script>
     const themeToggle = document.getElementById("theme-toggle");
     const sunIcon = document.getElementById("sun-icon");
@@ -755,6 +793,14 @@
     const accountProfile = document.getElementById("account-profile");
     const accountModeHint = document.getElementById("account-modal-title");
     const serviceMapElement = document.getElementById("service-map");
+    const azzoWindow = document.getElementById("azzo-window");
+    const azzoToggle = document.getElementById("azzo-toggle");
+    const azzoMessages = document.getElementById("azzo-messages");
+    const azzoForm = document.getElementById("azzo-form");
+    const azzoInput = document.getElementById("azzo-input");
+    const azzoVoiceButton = document.getElementById("azzo-voice");
+    const azzoStatus = document.getElementById("azzo-status");
+    let azzoRecognition = null;
     const locateMeButton = document.getElementById("locate-me");
     const locationStatus = document.getElementById("location-status");
     const mapLoadStatus = document.getElementById("map-load-status");
@@ -839,7 +885,95 @@
       "دخول / حساب جديد": "Sign in / Create account", "اتصل الآن": "Call now",
       "اتصل للطوارئ": "Emergency call", "حساب منقذ": "Monqeth account",
       "تواصل معنا": "Contact us", "استفسر عن الخدمة": "Ask about this service",
+      "مساعد منقذ": "Monqeth assistant",
+      "يعرض عزوز إرشادات عامة محدودة للسيارات ومعلومات منقذ. لا يشخّص الأعطال ولا يضمن صحة كل إجابة؛ راجع دليل السيارة وفنيًا مختصًا، واتصل بالطوارئ عند الخطر.":
+        "Azzo provides limited general car guidance and Monqeth information. It cannot diagnose faults or guarantee every answer; check your owner's manual and a qualified mechanic, and contact emergency services if there is danger.",
+      "عزوز دليل أولي لأعراض وصيانة السيارات. الاحتمالات عامة وليست تشخيصًا؛ اتبع دليل المالك واستعن بفني، وتوقف بأمان عند أي خطر.":
+        "Azzo is a first-line guide to vehicle symptoms and maintenance. Causes are general possibilities, not a diagnosis; follow the owner's manual, consult a technician, and stop safely if there is danger.",
+      "اكتب سؤالك...": "Ask Azzo a question...",
+      "اكتب سؤالك لعزوز": "Ask Azzo a question",
+      "افتح دردشة عزوز": "Open Azzo chat",
+      "تحدث إلى عزوز": "Speak to Azzo",
+      "إرسال": "Send",
+      "إجابة عزوز": "Azzo's answer",
+      "مرحبًا! أنا عزوز. أساعدك في فرز أعراض السيارة ومعلومات منقذ، لكن الاحتمالات عامة وليست تشخيصًا. اذكر نوع السيارة والعَرَض ولمبات التحذير، ولا تواصل القيادة عند وجود خطر.":
+        "Hi! I'm Azzo. I can help triage vehicle symptoms and provide Monqeth information, but possibilities are general, not a diagnosis. Share the vehicle, symptom, and warning lights; do not drive if it is unsafe.",
+      "لو فيه خطر مباشر أو دخان/نار، أوقف السيارة في مكان آمن، ابتعد عنها، واتصل بالطوارئ المحلية. لا تواصل القيادة.":
+        "If there is immediate danger, smoke, or fire, stop in a safe place, move away from the vehicle, and call local emergency services. Do not keep driving.",
+      "لمبة ضغط الزيت الحمراء أو تحذير ضغط الزيت يستلزم التوقف بأمان وإطفاء المحرك فورًا. لا تواصل القيادة ولا تعاود التشغيل قبل فحص السبب؛ اتبع دليل السيارة أو اطلب فنيًا/سطحة.":
+        "A red oil-pressure warning requires stopping safely and switching off the engine immediately. Do not drive or restart it until the cause is checked; consult the owner's manual or call a mechanic/tow service.",
+      "إذا ارتفعت حرارة المحرك، توقف بأمان وأطفئه واتركه يبرد. لا تفتح غطاء الردياتير أو خزان التبريد وهو ساخن، ولا تصب ماءً باردًا على المحرك. إذا استمر التحذير، اطلب سطحة وفحصًا.":
+        "If the engine overheats, stop safely, switch it off, and let it cool. Never open a hot radiator/coolant cap or pour cold water on the engine. If the warning persists, arrange a tow and inspection.",
+      "إذا كانت لمبة المحرك تومض، خفف الحمل وتوقف بأمان واطلب فحصًا؛ لا تواصل القيادة إذا كان المحرك يهتز أو يفقد قوته. إذا كانت ثابتة والسيارة طبيعية، اقرأ رمز العطل بجهاز فحص وافحصها قريبًا. الرمز لا يحدد القطعة التالفة وحده.":
+        "If the check-engine light is flashing, reduce load, stop safely, and arrange inspection; do not continue if the engine shakes or loses power. If steady and the car feels normal, read the diagnostic code and have it checked soon. A code alone does not identify a failed part.",
+      "إذا لم تعمل السيارة، لا أستطيع تحديد السبب من الوصف وحده؛ قد تكون المشكلة في البطارية أو التوصيلات أو بادئ الحركة أو نظام الوقود/الإشعال. لاحظ هل الأنوار ضعيفة وهل تسمع نقرًا، وتجنب تكرار التشغيل طويلًا. اذكر الماركة والموديل والسنة والمحرك والأعراض.":
+        "A no-start cannot be diagnosed from that description alone; possible causes include the battery/connections, starter, or fuel/ignition systems. Note whether lights are dim or you hear clicking, and avoid repeated long cranking. Share the make, model, year, engine, and symptoms.",
+      "لا تقد السيارة إذا كانت الفرامل ضعيفة، أو دواسة الفرامل تهبط، أو يوجد تسريب/تحذير أحمر. توقف بأمان واطلب سطحة وفحصًا؛ لا تعتمد على نصيحة دردشة لإصلاح الفرامل.":
+        "Do not drive if the brakes feel weak, the pedal sinks, or there is a leak/red warning. Stop safely and arrange a tow and inspection; do not rely on chat advice to repair brakes.",
+      "إذا انفجر الإطار أو شعرت باهتزاز شديد، ارفع قدمك عن دواسة الوقود تدريجيًا، أمسك المقود، وتوقف في مكان آمن بعيدًا عن حركة المرور. لا تغيّر الإطار بجانب طريق غير آمن؛ استخدم الاستبنة فقط إذا كان المكان آمنًا واتبع دليل السيارة.":
+        "If a tire blows or you feel severe vibration, ease off the accelerator, hold the steering wheel, and stop somewhere safe away from traffic. Do not change a tire in an unsafe roadside location; use the spare only if it is safe and follow the owner's manual.",
+      "لا يمكن تحديد توافق قطعة غيار من اسمها فقط. أرسل الماركة والموديل والسنة وسعة/نوع المحرك والفئة، ورقم القطعة الأصلي إن وجد. طابقها مع رقم القطعة أو تحقّق لدى الوكيل/مورد موثوق باستخدام رقم الشاسيه؛ لا تنشر رقم الشاسيه علنًا. لا أملك كتالوج توافق مباشرًا أو أسعارًا/مخزونًا لحظيًا.":
+        "A part cannot be confirmed as compatible by name alone. Provide make, model, year, engine size/type, trim, and the OEM part number if available. Match the part number or verify with a dealer/trusted supplier using the VIN; do not post your VIN publicly. I do not have a live fitment catalog, price, or stock data.",
+      "لا أستطيع تأكيد توافق القطعة أو طريقة تشغيل البطارية عن بُعد. اتبع دليل السيارة بدقة، ولا تحاول اشتراكًا كهربائيًا إذا كانت السيارة كهربائية/هجينة أو لم تكن متأكدًا من نقاط التوصيل؛ اطلب مساعدة فني.":
+        "I cannot confirm part compatibility or jump-starting procedures remotely. Follow the owner's manual exactly, and do not attempt a jump-start on an electric/hybrid vehicle or if you are unsure of the connection points; call a technician.",
+      "مواعيد الصيانة ونوع الزيت والسوائل تختلف حسب السيارة والمحرك وظروف الاستخدام. اتبع دليل المالك أو جدول الصيانة الخاص برقم الهيكل، ولا تعتمد على فترة أو مواصفة عامة. اذكر الماركة والموديل والسنة والمحرك لأساعدك بمعلومات عامة.":
+        "Service intervals and oil/fluid specifications vary by vehicle, engine, and use. Follow the owner's manual or vehicle-specific maintenance schedule; do not rely on a generic interval or specification. Share the make, model, year, and engine for general guidance.",
+      "لا أستطيع تشخيص هذا العطل عن بُعد. اذكر الماركة والموديل والسنة والمحرك، ووصف العرض ومتى بدأ وأي لمبات تحذير أو رمز فحص. إذا ظهر تحذير أحمر أو كان التوجيه/الفرامل متأثرًا، توقف بأمان واطلب فحصًا مختصًا.":
+        "I cannot diagnose this fault remotely. Share the make, model, year, engine, symptom, when it began, and any warning lights or diagnostic code. If a red warning appears or steering/braking is affected, stop safely and arrange a professional inspection.",
+      "الخدمات الحالية تشمل المساعدة في البطارية والإطارات، والسحب والنقل، والإنقاذ في الطرق الوعرة حسب التغطية. لا نوفر خدمة توصيل الوقود حاليًا. اسألنا عبر واتساب لتأكيد التوفر في منطقتك.":
+        "Current services include battery and tire assistance, towing and transport, and off-road recovery subject to coverage. Fuel delivery is not currently offered. Contact us on WhatsApp to confirm availability in your area.",
+      "لا توجد أسعار ثابتة معلنة للخدمات؛ تختلف التكلفة حسب نوع الخدمة والموقع والمسافة. تواصل معنا عبر واتساب لتأكيد السعر قبل الاتفاق.":
+        "Service prices are not fixed or published; costs vary by service, location, and distance. Contact us on WhatsApp to confirm the price before agreeing.",
+      "الخطة العادية 5 دولارات شهريًا أو 60 سنويًا، وبريميوم 15 شهريًا أو 180 سنويًا. الاشتراك يُنسق عبر واتساب ولا يوجد دفع إلكتروني داخل الموقع.":
+        "The Standard plan is $5 monthly or $60 yearly; Premium is $15 monthly or $180 yearly. Subscriptions are arranged on WhatsApp; online payment is not available on the site.",
+      "اضغط «حدّد موقعي» واسمح للمتصفح باستخدام الموقع، أو اختر نقطة على الخريطة يدويًا. لا تُشارك الإحداثيات إلا عندما تختار إرسالها بنفسك.":
+        "Select “Find my location” and allow location access, or choose a point on the map. Your coordinates are shared only if you choose to send them.",
+      "يمكنك اختيار نقطة على الخريطة ومشاركة موقعك عبر واتساب، لكن لا يوجد حجز آلي أو تتبع مباشر لمقدم الخدمة في الموقع.":
+        "You can choose a point on the map and share it on WhatsApp, but the site does not provide automated booking or live provider tracking.",
+      "الموقع ليس خدمة طوارئ ولا يضمن وصول المساعدة. إذا كان هناك خطر فوري، اتصل بخدمات الطوارئ المحلية.":
+        "This site is not an emergency service and cannot guarantee assistance. If there is immediate danger, contact your local emergency services.",
+      "الحساب والملف الشخصي محفوظان على هذا الجهاز فقط، وليسا تسجيل دخول إلى خادم.":
+        "Your account and profile are stored on this device only; they are not a server-backed login.",
+      "لا أملك معلومات مؤكدة عن ذلك. أستطيع المساعدة بمعلومات منقذ والخدمات المعروضة فقط. للأسئلة الأخرى، تواصل مع فريقنا عبر واتساب.":
+        "I don't have verified information about that. I can only help with Monqeth and the services shown here. For other questions, contact our team on WhatsApp.",
+      "اكتب سؤالًا أولًا.": "Please enter a question first.",
+      "الإملاء الصوتي غير مدعوم في هذا المتصفح. يمكنك كتابة سؤالك بدلًا من ذلك.":
+        "Voice input is not supported in this browser. You can type your question instead.",
+      "استمع الآن، ثم راجع النص قبل إرساله.": "Speak now, then review the text before sending it.",
+      "تم التقاط كلامك. راجع النص ثم أرسله.": "Speech captured. Review the text, then send it.",
+      "لم يتم التقاط كلام واضح. حاول مرة أخرى أو اكتب سؤالك.":
+        "No clear speech was detected. Try again or type your question.",
+      "لم يُسمح باستخدام الميكروفون. يمكنك كتابة سؤالك بدلًا من ذلك.":
+        "Microphone access was denied. You can type your question instead.",
+      "تعذر استخدام الإملاء الصوتي الآن. يمكنك كتابة سؤالك.":
+        "Voice input is unavailable right now. You can type your question.",
+      "ميزة قراءة الرد صوتيًا غير مدعومة في هذا المتصفح.":
+        "Spoken replies are not supported in this browser.",
+      "قراءة الرد صوتيًا": "Read reply aloud",
       "استفسر عن موعد الإطلاق": "Ask about this service", "استفسر عبر واتساب": "Ask us on WhatsApp",
+      "تواصل لمعرفة التوفر": "Contact us to check availability",
+      "تحقق من التغطية": "Check coverage",
+      "تواصل مباشر": "Direct contact", "عبر واتساب": "via WhatsApp",
+      "خطوات بسيطة": "Simple steps",
+      "اطلب المساعدة في ثلاث خطوات": "Get help in three simple steps",
+      "حدّد موقعك، أرسل تفاصيل الحالة، ثم أكّد السعر والتوفر قبل بدء الخدمة.":
+        "Share your location and details, then confirm the price and availability before service begins.",
+      "١": "1", "٢": "2", "٣": "3",
+      "حدّد موقعك على الخريطة، ثم شاركه مع فريق المساعدة عبر واتساب.":
+        "Choose your location on the map, then share it with our support team on WhatsApp.",
+      "تعرّف على التوفر والتكلفة المتوقعة قبل الموافقة على الخدمة.":
+        "Check availability and the estimated cost before approving the service.",
+      "نسّق وصول المساعدة": "Coordinate your assistance",
+      "مساعدة واضحة وموثوقة": "Clear, reliable assistance",
+      "كل التفاصيل قبل ما تبدأ": "All the details before you begin",
+      "تواصل مباشر لتوضيح الخدمة والسعر والتغطية قبل تأكيد طلبك.":
+        "Speak with our team to confirm the service, price, and coverage before proceeding.",
+      "شارك موقعك لتسهيل الوصول إليك.": "Share your location to help us reach you.",
+      "اعرف التكلفة والتوفر قبل تأكيدك.": "Know the price and availability before confirming.",
+      "نسّق تفاصيل الخدمة مباشرة عبر واتساب.":
+        "Coordinate the service details directly on WhatsApp.",
+      "شارك موقعك مع فريق المساعدة عبر واتساب لتسهيل الوصول إليك.":
+        "Share your location with our support team on WhatsApp so we can reach you.",
       "منقذ · المساعدة على الطريق": "Monqeth · Roadside assistance",
       "اطلب المساعدة على الطريق أو استفسر عن خدمات السحب عبر واتساب. حدّد موقعك على الخريطة وشارك تفاصيل حالتك مباشرة.":
         "Request roadside assistance or ask about towing on WhatsApp. Find your location on the map and share the details.",
@@ -1062,7 +1196,7 @@
       "نقل آمن": "Safe transport", "سحب ونقل": "Towing & transport",
       "نقل المركبة إلى الوجهة التي تختارها، وفق نوع المركبة والمسافة.":
         "Transport your vehicle to your chosen destination, based on vehicle type and distance.",
-      "على الطريق": "On the road", "وقود ومساعدة ميدانية": "Fuel & roadside assistance",
+      "على الطريق": "On the road",
       "خدمات مساعدة إضافية بحسب احتياجك وموقعك وتوفر الفرق.":
         "Additional help based on your needs, location, and team availability.",
       "خارج المدينة": "Beyond the city", "إنقاذ 4×4": "4×4 recovery",
@@ -1180,10 +1314,6 @@
         ar: "مرحبًا منقذ، أود الاستفسار عن موعد توفر خدمة سحب ونقل السيارات.",
         en: "Hello Monqeth, when will vehicle towing and transport be available?"
       },
-      "مرحباً منقذ، أرغب بسعر خدمة الوقود أو المساعدة الميدانية.": {
-        ar: "مرحبًا منقذ، أود الاستفسار عن موعد توفر الوقود أو المساعدة الميدانية.",
-        en: "Hello Monqeth, when will fuel or roadside assistance be available?"
-      },
       "مرحباً منقذ، أرغب بسعر خدمة الإنقاذ بالبر.": {
         ar: "مرحبًا منقذ، أود الاستفسار عن موعد توفر خدمات الإنقاذ بالبر.",
         en: "Hello Monqeth, when will off-road recovery be available?"
@@ -1212,6 +1342,348 @@
         ? translations[value] || value
         : reverseTranslations[value] || value;
     }
+
+    function addAzzoMessage(text, sender) {
+      const wrapper = document.createElement("div");
+      wrapper.className = `azzo-message ${sender === "user" ? "azzo-message-user" : "azzo-message-assistant"}`;
+      wrapper.textContent = text;
+      if (sender === "assistant") {
+        const tools = document.createElement("div");
+        tools.className = "azzo-message-tools";
+        const speakButton = document.createElement("button");
+        speakButton.type = "button";
+        speakButton.className = "rounded-lg px-2 py-1 text-xs theme-muted hover:bg-slate-500/10";
+        speakButton.textContent = translate("قراءة الرد صوتيًا");
+        speakButton.setAttribute("aria-label", translate("قراءة الرد صوتيًا"));
+        speakButton.addEventListener("click", () => {
+          if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+            azzoStatus.textContent = translate("ميزة قراءة الرد صوتيًا غير مدعومة في هذا المتصفح.");
+            return;
+          }
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = currentLanguage === "en" ? "en-US" : "ar-EG";
+          window.speechSynthesis.speak(utterance);
+        });
+        tools.append(speakButton);
+        wrapper.append(tools);
+      }
+      azzoMessages.append(wrapper);
+      azzoMessages.scrollTop = azzoMessages.scrollHeight;
+    }
+
+    function getAzzoAutomotiveReply(query) {
+      const answer = (arabic, english) => currentLanguage === "en" ? english : arabic;
+      if (/كهربائي|كهربائية|هايبرد|هجين|كهرباء|ev|electric car|hybrid/.test(query)) {
+        return answer(
+          "للسيارات الكهربائية والهجينة، لا تلمس الكابلات البرتقالية أو البطارية عالية الجهد ولا تفتحها. عند تصادم أو دخان أو حرارة غير طبيعية ابتعد واتصل بالطوارئ/الدفاع المدني، وأخبرهم أنها كهربائية أو هجينة. الشحن والتحذيرات وإجراءات فصل البطارية تختلف حسب الموديل؛ اتبع دليله أو مركزًا معتمدًا.",
+          "For electric and hybrid vehicles, never touch orange cables or open the high-voltage battery. After a collision, smoke, or unusual heat, move away and call emergency services; tell them it is an EV/hybrid. Charging, warnings, and isolation procedures vary by model; use its manual or an authorized workshop."
+        );
+      }
+      if (/ديزل|سولار|dpf|فلتر جسيمات|فلتر العادم|diesel|diesel particulate/.test(query)) {
+        return answer(
+          "في الديزل قد ترتبط لمبة المحرك أو ضعف العزم أو دخان غير طبيعي بنظام الوقود أو الحقن أو الشحن التوربيني أو فلتر جسيمات العادم، لكن العرض لا يحدد القطعة. لا تفصل الحساسات ولا تحاول حرق/تنظيف DPF بالقوة؛ اقرأ الرموز وافحصها لدى فني ديزل. اذكر الموديل والسنة والمحرك والرمز.",
+          "On a diesel, a warning light, low power, or unusual smoke can involve fuel/injection, turbocharging, or the particulate filter, but symptoms do not identify a part. Do not disconnect sensors or force a DPF regeneration/cleaning; have codes read and the system checked by a diesel technician. Share model, year, engine, and code."
+        );
+      }
+      if (/موتوسيكل|دراجة نارية|motorcycle|motorbike/.test(query)) {
+        return answer(
+          "أستطيع تقديم إرشادات عامة فقط للدراجات النارية؛ تختلف إجراءات التشغيل والشد والعزم والسوائل حسب الموديل. لا تقدها عند ضعف الفرامل أو الإطار أو التوجيه أو تسرب الوقود. اذكر الشركة والموديل والسنة وسعة المحرك والعَرَض، واتبع كتيب الصيانة أو فني دراجات.",
+          "I can offer general guidance for motorcycles only; starting, torque, and fluid procedures vary by model. Do not ride with brake, tire, steering problems, or a fuel leak. Share make, model, year, engine size, and symptom; follow the service manual or consult a motorcycle technician."
+        );
+      }
+      if (/ريحة بنزين|رائحة بنزين|رائحة وقود|ريحة وقود|تسرب بنزين|تسريب وقود|smell of gas|smells like gas|smells like gasoline|gasoline smell|gas smell|smell of fuel|fuel odor|petrol smell|fuel leak/.test(query)) {
+        return answer(
+          "أوقف السيارة في مكان آمن، أطفئ المحرك ولا تدخن أو تشغّل مصدر شرر. أبعد الركاب عن السيارة، ولا تعاود تشغيلها إذا وُجد تسرب أو كانت الرائحة قوية؛ اتصل بالطوارئ عند خطر مباشر وبسطحة/فني. لا تبحث عن التسرب بلهب أو تلمس الوقود.",
+          "Stop in a safe place, switch off the engine, and do not smoke or create sparks. Move passengers away; do not restart if there is a leak or strong odor. Call emergency services for immediate danger and arrange a tow/technician. Never use a flame or touch fuel to find a leak."
+        );
+      }
+      if (/عادم داخل|ريحة عادم|رائحة عادم|غازات العادم داخل|exhaust fumes inside|exhaust smell in cabin|carbon monoxide/.test(query)) {
+        return answer(
+          "أوقف السيارة فورًا في مكان آمن، أخرج الجميع إلى هواء طلق، ولا تواصل القيادة؛ غازات العادم قد تحتوي أول أكسيد الكربون الخطير. إذا ظهرت دوخة أو صداع أو غثيان فاتصل بالطوارئ/مركز السموم المحلي. لا تشغّل السيارة مجددًا قبل فحص تسرب العادم.",
+          "Stop immediately in a safe place, get everyone into fresh air, and do not keep driving; exhaust can contain dangerous carbon monoxide. If anyone feels dizzy, has a headache, or feels nauseated, call emergency services/your local poison center. Do not restart until the exhaust leak is inspected."
+        );
+      }
+      if (/توقيت|سير الكاتينة|سير كاتينة|سير التايمن|تغيير الكاتينة|timing belt|timing chain/.test(query)) {
+        return answer(
+          "موعد وفحص سير/سلسلة التوقيت يختلفان حسب المحرك، وبعض الأعطال قد تسبب تلفًا كبيرًا للمحرك. اتبع جدول الشركة ورقم المحرك؛ لا تعتمد على تقدير عام أو شكل السير وحده. إذا ظهر صوت جديد أو خلل تشغيل، لا تؤجل الفحص واسأل فنيًا عن سجل الاستبدال.",
+          "Timing-belt/chain intervals and checks vary by engine, and failure can cause severe engine damage. Follow the manufacturer's schedule for the exact engine; do not rely on a generic estimate or appearance alone. For new noise or running issues, arrange inspection and verify replacement history."
+        );
+      }
+      if (/قطعة غيار|قطع غيار|قطعه غيار|قطع|تيل|بوجيهات|بوجيه|فلتر|سير|طرمبة|دينامو|مساعدين|مقص|طنابير|parts?|spare part|auto part|spark plug|filter|belt|pump|alternator|shock|control arm|rotor|oem|vin/.test(query)) {
+        return answer(
+          "لا يمكن تأكيد توافق القطعة من الاسم أو شكلها فقط. أرسل الماركة والموديل والسنة والفئة ونوع/سعة المحرك، ورقم القطعة الأصلي إن وجد. طابق رقم OEM ومراجعاته مع كتالوج الوكيل أو مورد موثوق باستخدام رقم الشاسيه لديهم؛ لا تنشر رقم الشاسيه علنًا. لا أملك كتالوج توافق أو أسعارًا ومخزونًا مباشرًا.",
+          "Part fitment cannot be confirmed by name or appearance alone. Provide make, model, year, trim, engine type/size, and the OEM part number if available. Verify the OEM number and supersessions with a dealer catalog or trusted supplier using the VIN privately; do not post your VIN publicly. I do not have a live fitment catalog, pricing, or stock."
+        );
+      }
+      if (/مش بتدور|مش بيدور|مبتدورش|المارش|السلف|مش راضية تدور|مش شغالة|مش شغال|لا تعمل|لن تعمل|won.t start|doesn.t start|does not start|no crank|won.t crank|not start|won.t turn over|starting problem/.test(query)) {
+        return answer(
+          "فرّق بين: لا يوجد تدوير للمحرك (بطارية/أطراف/بادئ حركة/مانع تشغيل محتملة) وبين المحرك يلف ولا يشتغل (وقود أو إشعال أو هواء/حساسات محتملة). لاحظ ضعف الأنوار أو صوت النقر، وتحقق بصريًا فقط من وضع ناقل الحركة P/N أو القابض حسب الدليل. تجنب تكرار التشغيل؛ لا تعمل اشتراكًا إلا وفق الدليل وبنقاط التوصيل الصحيحة. اذكر الماركة والموديل والسنة والمحرك وما تسمعه.",
+          "Distinguish no-crank (possible battery/terminals/starter/immobilizer) from cranking without starting (possible fuel, ignition, air, or sensor issue). Note dim lights or clicking; visually check Park/Neutral or clutch conditions per the manual. Avoid repeated cranking; jump-start only as the manual specifies at the correct points. Share make, model, year, engine, and sounds."
+        );
+      }
+      if (/نقرة|تكتكة|تك تك|clicking|single click|rapid clicks|starter click/.test(query)) {
+        return answer(
+          "النقر عند التشغيل قد ينتج عن ضعف البطارية أو اتصال مرتخٍ/متآكل أو بادئ الحركة، وليس دليلًا قاطعًا على سبب واحد. لاحظ هل الأنوار تخفت وهل النقر سريع أم مرة واحدة. لا تقصر الأقطاب بأداة؛ افحص التوصيلات بصريًا فقط والسيارة مطفأة، واتبع دليلها أو اطلب فحص البطارية والشحن والبادئ.",
+          "Clicking during starting can come from a weak battery, loose/corroded connection, or starter; it does not prove one cause. Note whether lights dim and whether clicks are rapid or single. Never bridge terminals with a tool; visually inspect only with the vehicle off and have the battery, charging system, and starter tested."
+        );
+      }
+      if (/بطارية|دينامو|شحن البطارية|لمبة البطارية|battery|alternator|charging system/.test(query)) {
+        return answer(
+          "لمبة البطارية أثناء السير قد تعني خللًا بنظام الشحن، وليس البطارية وحدها. أطفئ الملحقات غير الضرورية وتوجه لمكان آمن؛ إذا ثقلت المقود أو ارتفعت الحرارة أو ظهرت تحذيرات أخرى فتوقف واطلب سطحة. لا تفصل البطارية والمحرك يعمل. اطلب فحص البطارية والدينامو والسير والتوصيلات.",
+          "A battery light while driving can indicate a charging-system fault, not just a bad battery. Turn off nonessential accessories and head to a safe place; stop and call for a tow if steering becomes heavy, temperature rises, or other warnings appear. Never disconnect the battery with the engine running. Have the battery, alternator, belt, and connections tested."
+        );
+      }
+      if (/ضغط الزيت|لمبة الزيت|oil pressure|oil warning/.test(query)) {
+        return answer(
+          "إذا أضاء تحذير ضغط الزيت الأحمر أثناء عمل المحرك، توقف بأمان وأطفئه فورًا؛ لا تواصل القيادة أو تعاود التشغيل. بعد أن يصبح المكان آمنًا، افحص مستوى الزيت بالطريقة المذكورة في الدليل فقط إذا كنت تعرفها، لكن المستوى الطبيعي لا يستبعد عطل الضغط. اطلب فحصًا أو سطحة.",
+          "If the red oil-pressure warning appears while the engine is running, stop safely and switch it off immediately; do not continue driving or restart. Once safe, check the oil level only as described in the manual if you know how, but a normal level does not rule out a pressure fault. Arrange inspection or a tow."
+        );
+      }
+      if (/حرارة|حرارت|سخونة|سخن|بتسخن|overheat|engine temperature|coolant temperature/.test(query)) {
+        return answer(
+          "عند ارتفاع الحرارة: أوقف السيارة بأمان وأطفئ المحرك واتركه يبرد. لا تفتح غطاء الردياتير/القربة الساخن ولا تلمس المراوح؛ قد تعمل تلقائيًا. بعد البرودة، ابحث بصريًا عن تسرب دون الاقتراب من أجزاء ساخنة. لا تواصل السير إذا تكرر التحذير أو وُجد تسرب؛ اطلب فحصًا/سطحة.",
+          "If temperature rises: stop safely, switch off the engine, and let it cool. Never open a hot radiator/expansion-tank cap or touch fans; they may start automatically. Once cool, look visually for leaks without touching hot parts. Do not continue if the warning returns or a leak is present; arrange inspection/towing."
+        );
+      }
+      if (/تسريب|ينقط|بقعة تحت|ماء تحت|زيت تحت|leak|puddle under|fluid leak/.test(query)) {
+        return answer(
+          "لا تلمس أو تتذوق أي سائل. لاحظ مكانه ولونه ورائحته من مسافة آمنة وصوّره، لكن اللون وحده لا يحدد نوعه. أوقف القيادة عند تسرب الوقود، أو نقص الفرامل، أو تحذير ضغط الزيت/الحرارة، أو تسرب كبير. افحص المستوى فقط حسب الدليل والسيارة باردة وعلى أرض مستوية، واطلب فنيًا.",
+          "Do not touch or taste a fluid. Note its location, color, and odor from a safe distance and take a photo; color alone cannot identify it. Stop driving for fuel leaks, brake-fluid loss, oil-pressure/temperature warnings, or a major leak. Check levels only as the manual specifies, with the vehicle cool and level, and consult a technician."
+        );
+      }
+      if (/دخان|عادم|شكمان|لون العادم|exhaust smoke|blue smoke|white smoke|black smoke/.test(query)) {
+        return answer(
+          "لون دخان العادم قرينة غير حاسمة: الأزرق قد يرتبط بحرق الزيت، والأسود بخليط وقود/هواء أو احتراق غير سليم، والأبيض المستمر بعد الإحماء قد يحتاج فحص التبريد/الاحتراق؛ البخار الخفيف البارد قد يكون تكاثفًا. لا تشخّص قطعة من اللون وحده. أوقف السيارة عند دخان كثيف أو حرارة/تحذير أحمر أو رائحة وقود، وصوّر العرض واطلب فحصًا.",
+          "Exhaust color is only a clue: blue may relate to oil burning, black to mixture/combustion, and persistent white smoke after warm-up may need cooling/combustion checks; light cold-start vapor can be condensation. Color alone cannot diagnose a part. Stop for heavy smoke, overheating/red warnings, or fuel odor; record the symptom and arrange inspection."
+        );
+      }
+      if (/تقطيع|رعشة|اهتزاز المحرك|سلندر|misfire|rough idle|engine shakes|engine vibration/.test(query)) {
+        return answer(
+          "التقطيع أو اهتزاز المحرك قد يرتبط بالإشعال أو الوقود أو الهواء أو قواعد المحرك أو ضغط الأسطوانات. إذا كانت لمبة المحرك تومض أو الاهتزاز شديدًا، خفف الحمل وتوقف بأمان ولا تواصل السير. دوّن رمز OBD-II وظروف ظهور العَرَض؛ لا تبدل البواجي أو الحساسات اعتمادًا على تخمين.",
+          "Misfire or engine shake may involve ignition, fuel, air, engine mounts, or cylinder compression. If the check-engine light flashes or shaking is severe, reduce load, stop safely, and do not continue. Record OBD-II codes and when it occurs; do not replace plugs or sensors based on a guess."
+        );
+      }
+      if (/كلتش|دبرياج|القابض|clutch/.test(query)) {
+        return answer(
+          "انزلاق القابض أو رائحة احتراق أو صعوبة التعشيق قد تعني تآكلًا أو خلل ضبط/هيدروليك، لكن يلزم فحص. لا تضع قدمك على دواسة القابض أثناء السير ولا تحاول إجبار الغيار. إذا فقدت السيارة الدفع أو ظهرت رائحة/دخان قوي فتوقف بأمان واطلب سطحة؛ نوع النظام وإجراء ضبطه خاصان بالموديل.",
+          "Clutch slipping, a burning smell, or difficult engagement may involve wear or hydraulic/adjustment faults, but inspection is needed. Do not ride the clutch or force a gear. If drive is lost or there is strong odor/smoke, stop safely and arrange a tow; system type and adjustment are model-specific."
+        );
+      }
+      if (/صوت المحرك|خبط في المحرك|طرق في المحرك|صفير|صرير|صوت غريب|engine noise|knocking engine|squeal|squealing|whining/.test(query)) {
+        return answer(
+          "الصوت وحده لا يحدد القطعة. سجّل هل يظهر عند التشغيل البارد أو التسارع أو الفرملة أو اللف، ومكانه التقريبي. طرق معدني قوي، صفير مع تحذير حرارة، أو صوت مع لمبة زيت/فقد قوة يستلزم التوقف الآمن وإطفاء المحرك وطلب فحص/سطحة. لا تضع يدك قرب السيور أو المراوح والمحرك يعمل.",
+          "Sound alone cannot identify a part. Note whether it occurs on cold start, acceleration, braking, or turning and its approximate location. Loud metallic knocking, squealing with overheating, or noise with an oil warning/power loss means stop safely, switch off, and arrange inspection/towing. Keep hands away from belts and fans while running."
+        );
+      }
+      if (/لمبة ايرباج|لمبة الوسادة الهوائية|airbag light|srs light/.test(query)) {
+        return answer(
+          "تحذير SRS/الوسادة الهوائية قد يعني أن بعض وسائل الحماية لن تعمل كما صُممت. لا تفك المقود أو المقاعد ولا تقِس دوائر الوسادة بمقياس كهربائي؛ افحصها لدى فني مؤهل بأداة مناسبة. استخدم حزام الأمان دائمًا واتبع دليل السيارة.",
+          "An SRS/airbag warning may mean some restraints will not work as designed. Do not disassemble the steering wheel/seats or probe airbag circuits with a meter; have a qualified technician scan it with suitable equipment. Always wear seat belts and follow the manual."
+        );
+      }
+      if (/توقيت|سير كاتينة|سير التايمن|timing belt|timing chain/.test(query)) {
+        return answer(
+          "موعد وفحص سير/سلسلة التوقيت يختلفان حسب المحرك، وبعض الأعطال قد تسبب تلفًا كبيرًا للمحرك. اتبع جدول الشركة ورقم المحرك؛ لا تعتمد على تقدير عام أو شكل السير وحده. إذا ظهر صوت جديد أو خلل تشغيل، لا تؤجل الفحص واسأل فنيًا عن سجل الاستبدال.",
+          "Timing-belt/chain intervals and checks vary by engine, and failure can cause severe engine damage. Follow the manufacturer's schedule for the exact engine; do not rely on a generic estimate or appearance alone. For new noise or running issues, arrange inspection and verify replacement history."
+        );
+      }
+      if (/ضعف عزم|سحب ضعيف|مش بتسحب|فقدان القوة|فقدت القوة|ضعف التسارع|loss of power|low power|poor acceleration|limp mode/.test(query)) {
+        return answer(
+          "ضعف العزم قد ينتج عن أوضاع حماية أو خلل هواء/وقود/إشعال/عادم/شحن توربيني أو ناقل الحركة، ولا يحدد سببًا بعينه. تجنب التجاوز والسرعات العالية؛ إذا ظهرت لمبة حمراء أو حرارة أو أصوات/دخان غير طبيعي فتوقف. افحص الرموز وسجل متى يحدث العَرَض قبل زيارة الفني.",
+          "Low power can result from limp mode or air/fuel/ignition/exhaust/turbo/transmission issues; it does not identify one cause. Avoid overtaking and high speeds; stop for a red warning, overheating, unusual noise, or smoke. Read codes and note when it happens before seeing a technician."
+        );
+      }
+      if (/صرف بنزين|استهلاك وقود|بتستهلك|استهلاك عالي|fuel consumption|poor fuel economy|uses too much fuel/.test(query)) {
+        return answer(
+          "زيادة الاستهلاك قد ترتبط بضغط الإطارات أو أسلوب القيادة أو الحمولة أو صيانة متأخرة أو أعطال المحرك/الفرامل؛ قِس الاستهلاك على عدة تعبئات بالطريقة نفسها أولًا. لا تغيّر حساسًا اعتمادًا على الاستهلاك وحده. افحص ضغط الإطارات حسب ملصق السيارة، وتحقق من لمبات التحذير وموعد الصيانة.",
+          "Higher fuel use can relate to tire pressure, driving style, load, overdue maintenance, or engine/brake faults. First measure over several fill-ups consistently. Do not replace a sensor based on fuel use alone. Check tire pressure against the vehicle placard, warning lights, and maintenance schedule."
+        );
+      }
+      if (/فتيس|ناقل الحركة|جير|غيار|القير|انزلاق|نتعة|gearbox|transmission|slipping|shift|jerk/.test(query)) {
+        return answer(
+          "النتعة أو تأخر/انزلاق النقل قد يرتبط بالتحكم أو الزيت/الحرارة أو القوابض، وتختلف إجراءات الفحص كثيرًا بين الأوتوماتيك وCVT واليدوي. لا تضف زيتًا عشوائيًا ولا تستخدم إضافات؛ نوع الزيت وطريقة قياسه محددان بالموديل. توقف واطلب سطحة إذا فقدت الحركة أو ظهر تسرب/تحذير حرارة أو نتعة قوية.",
+          "Harsh/delayed shifts or slipping may involve controls, fluid/temperature, or clutches; checks differ greatly between automatic, CVT, and manual transmissions. Do not add random fluid or additives; fluid type and checking procedure are model-specific. Tow the vehicle if it loses drive, leaks, overheats, or shifts violently."
+        );
+      }
+      if (/فرامل|بريك|abs|دواسة الفرامل|صوت الفرامل|brake|brakes/.test(query)) {
+        return answer(
+          "لا تقد السيارة إذا كانت الفرامل ضعيفة، الدواسة تهبط/تغوص، يوجد تسرب، أو تحذير فرامل أحمر. توقف بأمان واطلب سطحة وفحصًا. لمبة ABS قد تعني تعطل مانع الانغلاق حتى لو بقي الكبح الأساسي؛ قد بحذر إلى ورشة فقط إذا كانت الفرامل طبيعية ولا يوجد تحذير أحمر، وإلا اسحبها. لا تصلحها اعتمادًا على دردشة.",
+          "Do not drive if brakes are weak, the pedal sinks, there is a leak, or a red brake warning appears. Stop safely and arrange a tow and inspection. An ABS light can mean anti-lock is unavailable even if basic braking remains; proceed cautiously to a shop only if braking feels normal and there is no red warning—otherwise tow. Do not repair brakes based on chat."
+        );
+      }
+      if (/كاوتش|إطار|اطار|ضغط الكاوتش|ضغط الإطار|بنشر|اهتزاز على السرعة|انتفاخ|بالونة|tire pressure|tyre pressure|flat tire|blowout|tire wear|tyre wear|bulge|sidewall damage/.test(query)) {
+        return answer(
+          "افحص ضغط الإطارات وهي باردة وفق ملصق باب السائق/الدليل، وليس الرقم الأقصى على جدار الإطار. انتفاخ أو قطع أو ظهور الأسلاك أو فقد ضغط متكرر يستلزم التوقف الآمن وفحصًا/استبدالًا؛ لا تسافر بإطار متضرر. التآكل غير المتساوي قد يحتاج ضبط ضغط/زوايا/تعليق، لكن افحص الإطار نفسه لدى مختص.",
+          "Check tire pressure when cold against the driver-door placard/owner's manual, not the tire sidewall maximum. A bulge, cut, exposed cords, or repeated pressure loss requires safe stopping and inspection/replacement; do not travel on a damaged tire. Uneven wear may need pressure/alignment/suspension checks, but have the tire inspected."
+        );
+      }
+      if (/دركسيون|مقود|طارة|سحب يمين|سحب شمال|باور|توجيه|steering|pulls to|power steering/.test(query)) {
+        return answer(
+          "ثقل المقود المفاجئ أو تعطل التوجيه خطر: خفف السرعة وتوقف بمكان آمن واطلب سطحة. سحب السيارة قد ينتج عن ضغط/تلف إطار أو زوايا أو فرامل أو تعليق، وليس الزوايا وحدها. افحص الإطارات بصريًا وضغطها وهي باردة حسب الملصق؛ لا تقد إذا كان السحب شديدًا أو ظهرت أصوات/تحذيرات.",
+          "Sudden heavy steering or loss of steering assist is hazardous: slow down, stop safely, and call for a tow. Pulling can involve tire pressure/damage, alignment, brakes, or suspension—not alignment alone. Visually check tires and cold pressure against the placard; do not drive if pulling is severe or warnings/noises appear."
+        );
+      }
+      if (/عفشة|مساعدين|مقص|طقطقة|خبط|تعليق|suspension|shock absorber|clunk|rattle/.test(query)) {
+        return answer(
+          "الخبط أو الطقطقة قد تأتي من التعليق أو التوجيه أو العجلات أو أجزاء أخرى؛ لا يمكن تحديدها من الصوت وحده. إذا كان هناك تمايل شديد أو تغير بالتوجيه أو جزء مرتخٍ/إطار يحتك، توقف واطلب فحصًا. سجّل متى يظهر الصوت (مطبات/لف/فرملة) ولا تدخل أسفل سيارة مرفوعة دون معدات تثبيت مناسبة.",
+          "Clunks/rattles may come from suspension, steering, wheels, or other parts; sound alone cannot identify the cause. Stop and arrange inspection for severe swaying, changed steering, loose parts, or tire rubbing. Note when it occurs (bumps/turning/braking); never go under a vehicle supported only by a jack."
+        );
+      }
+      if (/تكييف|المكيف|هواء بارد|مش بيبرد|دفاية|ac |a\/c|air conditioning|heater|no cold air/.test(query)) {
+        return answer(
+          "ضعف التبريد قد ينتج عن تدفق الهواء أو المراوح أو التحكم أو دائرة التبريد؛ لا تفرّغ الغاز ولا تضف مادة عشوائية، فالمبرّد قد يكون خطرًا ويلزم معدات مناسبة. لاحظ هل الهواء ضعيف أم دافئ، وهل يتغير مع سرعة المحرك، وافحص الفلتر فقط حسب الدليل. يلزم فني تكييف لتشخيص التسرب والضغط.",
+          "Poor cooling can involve airflow, fans, controls, or the refrigerant circuit. Do not vent refrigerant or add an unknown product; refrigerant can be hazardous and needs proper equipment. Note whether airflow is weak or warm and whether it changes with engine speed; check the cabin filter only per the manual. A qualified A/C technician should test leaks and pressures."
+        );
+      }
+      if (/لمبة المحرك|check engine|engine light|obd|رمز عطل|كود عطل|كود الفحص|[pcbu]\d{4}/i.test(query)) {
+        return answer(
+          "الرمز التشخيصي يحدد دائرة/حالة رصدها الكمبيوتر ولا يثبت تلف القطعة المسماة. سجّل الرمز كاملًا وحالته (حالي/معلّق) وبيانات freeze-frame، ولا تمسحه قبل التشخيص. إذا كانت لمبة المحرك تومض أو يوجد اهتزاز/حرارة/فقد قوة فتوقف بأمان؛ شارك الرمز والموديل والسنة والمحرك لشرح عام فقط.",
+          "A diagnostic code identifies a monitored circuit/condition; it does not prove the named part has failed. Record the full code, status (current/pending), and freeze-frame data; do not clear it before diagnosis. Stop safely for a flashing check-engine light, shaking, overheating, or power loss. Share the code, model, year, and engine for general explanation only."
+        );
+      }
+      if (/صيانة|زيت|سوائل|سائل تبريد|لزوجة الزيت|فلتر الزيت|maintenance|oil|fluid|service interval|coolant/.test(query)) {
+        return answer(
+          "نوع الزيت والسوائل ومواعيد الصيانة تعتمد على المحرك والسنة والمناخ وظروف الاستخدام؛ اتبع مواصفة الشركة وجدول دليل المالك، لا اللزوجة أو الفترة العامة. لا تخلط سوائل مجهولة ولا تفتح نظام تبريد ساخن. اذكر الماركة والموديل والسنة والمحرك/رمز المحرك لأساعد بمعلومة عامة، وتحقق من الدليل قبل الشراء أو التعبئة.",
+          "Oil/fluid specifications and service intervals depend on engine, year, climate, and use. Follow the manufacturer's specification and owner's-manual schedule, not a generic viscosity or interval. Do not mix unknown fluids or open a hot cooling system. Share make, model, year, and engine/code for general guidance; verify the manual before buying or filling."
+        );
+      }
+      if (/لمبة|تحذير|علامة في الطبلون|رمز في الشاشة|warning light|dashboard light|warning symbol/.test(query)) {
+        return answer(
+          "معنى لمبات التحذير يختلف حسب السيارة. أرسل صورة واضحة أو وصف الرمز واللون والماركة والموديل والسنة. الأحمر أو التحذير الذي يطلب التوقف يعني التوقف بأمان واتباع الدليل؛ لا تتجاهل لمبة زيت/حرارة/فرامل، ولا تمسح التحذير بفصل البطارية.",
+          "Warning-light meanings vary by vehicle. Share a clear photo or describe the symbol/color plus make, model, and year. A red or stop warning means stop safely and follow the manual; do not ignore oil/temperature/brake warnings or clear warnings by disconnecting the battery."
+        );
+      }
+      if (/سيارة|سيار|عربية|عربيت|محرك|موتور|ناقل الحركة|فتيس|دركسيون|تكييف|عفشة|فرامل|إطار|اطار|بطارية|صيانة|engine|car|vehicle|motor|transmission|steering|suspension|air.?condition|mechanic|automotive/.test(query)) {
+        return answer(
+          "أقدر أساعدك بفرز أولي لا بتشخيص نهائي. اكتب: الماركة والموديل والسنة والفئة ونوع/سعة المحرك؛ العَرَض ومتى بدأ (بارد/ساخن، سرعة، مطب، فرملة)؛ لمبات التحذير ورمز OBD-II إن وجد؛ وأي إصلاح حديث. لا ترسل رقم الشاسيه أو بيانات شخصية. توقف واطلب مساعدة إذا تأثرت الفرامل/التوجيه أو ظهر تحذير أحمر أو تسرب/دخان.",
+          "I can help with initial triage, not a definitive diagnosis. Share make, model, year, trim, engine type/size; symptom and when it occurs (cold/hot, speed, bump, braking); warning lights and OBD-II code if available; and recent repairs. Do not send your VIN or personal data. Stop and seek help for brake/steering issues, a red warning, leak, or smoke."
+        );
+      }
+      return null;
+    }
+
+    function getAzzoReply(question) {
+      const query = question.trim().toLocaleLowerCase();
+      if (/طوارئ|طارئ|عاجل|حادث|نزيف|حريق|نار|دخان كثيف|دخان من المحرك|emergency|urgent|accident|bleed|fire|vehicle fire|smoke from engine/.test(query)) {
+        return "الموقع ليس خدمة طوارئ ولا يضمن وصول المساعدة. إذا كان هناك خطر فوري، اتصل بخدمات الطوارئ المحلية.";
+      }
+      const automotiveReply = getAzzoAutomotiveReply(query);
+      if (automotiveReply) return automotiveReply;
+      if (/وقود|بنزين|fuel|gasoline|petrol/.test(query)) {
+        return "الخدمات الحالية تشمل المساعدة في البطارية والإطارات، والسحب والنقل، والإنقاذ في الطرق الوعرة حسب التغطية. لا نوفر خدمة توصيل الوقود حاليًا. اسألنا عبر واتساب لتأكيد التوفر في منطقتك.";
+      }
+      if (/سعر|اسعار|أسعار|تكلف|price|cost|pricing/.test(query)) {
+        return "لا توجد أسعار ثابتة معلنة للخدمات؛ تختلف التكلفة حسب نوع الخدمة والموقع والمسافة. تواصل معنا عبر واتساب لتأكيد السعر قبل الاتفاق.";
+      }
+      if (/اشتراك|بريميوم|premium|subscription|شهري|سنوي|monthly|yearly/.test(query)) {
+        return "الخطة العادية 5 دولارات شهريًا أو 60 سنويًا، وبريميوم 15 شهريًا أو 180 سنويًا. الاشتراك يُنسق عبر واتساب ولا يوجد دفع إلكتروني داخل الموقع.";
+      }
+      if (/موقع|خريط|gps|location|map|share/.test(query)) {
+        return "اضغط «حدّد موقعي» واسمح للمتصفح باستخدام الموقع، أو اختر نقطة على الخريطة يدويًا. لا تُشارك الإحداثيات إلا عندما تختار إرسالها بنفسك.";
+      }
+      if (/تتبع|فني|حجز|احجز|طلب خدمة|tracking|track|technician|booking|book/.test(query)) {
+        return "يمكنك اختيار نقطة على الخريطة ومشاركة موقعك عبر واتساب، لكن لا يوجد حجز آلي أو تتبع مباشر لمقدم الخدمة في الموقع.";
+      }
+      if (/حساب|بريد|كلمة مرور|profile|account|password|email/.test(query)) {
+        return "الحساب والملف الشخصي محفوظان على هذا الجهاز فقط، وليسا تسجيل دخول إلى خادم.";
+      }
+      if (/خدم|بطاري|إطار|اطار|سحب|نقل|طرق وعرة|tow|service|battery|tire|recovery/.test(query)) {
+        return "الخدمات الحالية تشمل المساعدة في البطارية والإطارات، والسحب والنقل، والإنقاذ في الطرق الوعرة حسب التغطية. لا نوفر خدمة توصيل الوقود حاليًا. اسألنا عبر واتساب لتأكيد التوفر في منطقتك.";
+      }
+      return "لا أملك معلومات مؤكدة عن ذلك. أستطيع المساعدة بمعلومات منقذ والخدمات المعروضة فقط. للأسئلة الأخرى، تواصل مع فريقنا عبر واتساب.";
+    }
+
+    function submitAzzoQuestion(question) {
+      const trimmed = question.trim();
+      if (!trimmed) {
+        azzoStatus.textContent = translate("اكتب سؤالًا أولًا.");
+        return;
+      }
+      addAzzoMessage(trimmed, "user");
+      addAzzoMessage(translate(getAzzoReply(trimmed)), "assistant");
+    }
+
+    function startAzzoVoiceInput() {
+      const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!Recognition) {
+        azzoStatus.textContent = translate("الإملاء الصوتي غير مدعوم في هذا المتصفح. يمكنك كتابة سؤالك بدلًا من ذلك.");
+        return;
+      }
+      if (azzoRecognition) {
+        azzoRecognition.stop();
+        return;
+      }
+      azzoRecognition = new Recognition();
+      azzoRecognition.lang = currentLanguage === "en" ? "en-US" : "ar-EG";
+      azzoRecognition.interimResults = false;
+      azzoRecognition.maxAlternatives = 1;
+      azzoVoiceButton.setAttribute("aria-pressed", "true");
+      azzoStatus.textContent = translate("استمع الآن، ثم راجع النص قبل إرساله.");
+      azzoRecognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript.trim();
+        if (transcript) {
+          azzoInput.value = transcript;
+          azzoInput.focus();
+          azzoStatus.textContent = translate("تم التقاط كلامك. راجع النص ثم أرسله.");
+        } else {
+          azzoStatus.textContent = translate("لم يتم التقاط كلام واضح. حاول مرة أخرى أو اكتب سؤالك.");
+        }
+      };
+      azzoRecognition.onerror = (event) => {
+        const message = event.error === "not-allowed"
+          ? "لم يُسمح باستخدام الميكروفون. يمكنك كتابة سؤالك بدلًا من ذلك."
+          : "تعذر استخدام الإملاء الصوتي الآن. يمكنك كتابة سؤالك.";
+        azzoStatus.textContent = translate(message);
+      };
+      azzoRecognition.onend = () => {
+        azzoRecognition = null;
+        azzoVoiceButton.setAttribute("aria-pressed", "false");
+      };
+      try {
+        azzoRecognition.start();
+      } catch (error) {
+        console.error("Could not start Azzo voice input:", error);
+        azzoRecognition = null;
+        azzoVoiceButton.setAttribute("aria-pressed", "false");
+        azzoStatus.textContent = translate("تعذر استخدام الإملاء الصوتي الآن. يمكنك كتابة سؤالك.");
+      }
+    }
+
+    azzoToggle.addEventListener("click", () => {
+      azzoWindow.hidden = !azzoWindow.hidden;
+      if (!azzoWindow.hidden) {
+        if (!azzoMessages.childElementCount) {
+          addAzzoMessage(translate("مرحبًا! أنا عزوز. أستطيع تقديم إرشادات عامة محدودة عن السيارات ومعلومات منقذ، لكنني لا أشخّص الأعطال ولا أضمن صحة كل إجابة."), "assistant");
+        }
+        azzoInput.focus();
+      } else {
+        azzoToggle.focus();
+      }
+    });
+    document.getElementById("azzo-close").addEventListener("click", () => {
+      azzoWindow.hidden = true;
+      azzoToggle.focus();
+    });
+    azzoForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      submitAzzoQuestion(azzoInput.value);
+      azzoInput.value = "";
+      azzoInput.focus();
+    });
+    azzoInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        azzoForm.requestSubmit();
+      }
+    });
+    azzoVoiceButton.addEventListener("click", startAzzoVoiceInput);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !azzoWindow.hidden) {
+        azzoWindow.hidden = true;
+        azzoToggle.focus();
+      }
+    });
 
     function renderLocationState() {
       if (locationState.kind === "locating") {
@@ -1295,8 +1767,8 @@
       }
 
       serviceMap = window.L.map(serviceMapElement, {
-        center: [20, 0],
-        zoom: 2,
+        center: [26.8206, 30.8025],
+        zoom: 5,
         scrollWheelZoom: false,
         worldCopyJump: true
       });
